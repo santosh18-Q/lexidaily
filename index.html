@@ -1,0 +1,3670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LexiDaily - Daily Word &amp; Logic Puzzles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,700;6..72,800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-elevated: #f6f6f4;
+      --text: #121212;
+      --text-muted: #666666;
+      --border: #d3d6da;
+      --border-strong: #878a8c;
+      --accent: #121212;
+      --accent-text: #ffffff;
+
+      /* WordGuess Colors */
+      --wg-green: #6aaa64;
+      --wg-yellow: #c9b458;
+      --wg-gray: #787c7e;
+      --wg-key-bg: #d3d6da;
+      --wg-key-text: #121212;
+
+      /* WordLink Colors */
+      --wl-tile-bg: #efefe6;
+      --wl-tile-hover: #e4e4d8;
+      --wl-tile-selected: #5a594e;
+      --wl-tile-selected-text: #ffffff;
+      --wl-diff-0: #f9df6d;
+      --wl-diff-1: #a0c35a;
+      --wl-diff-2: #b0c4ef;
+      --wl-diff-3: #ba81c5;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.22);
+      --radius: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121213;
+      --surface: #1a1a1c;
+      --surface-elevated: #242427;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #3a3a3c;
+      --border-strong: #6b7280;
+      --accent: #f3f4f6;
+      --accent-text: #121213;
+
+      --wg-green: #538d4e;
+      --wg-yellow: #b59f3b;
+      --wg-gray: #3a3a3c;
+      --wg-key-bg: #818384;
+      --wg-key-text: #ffffff;
+
+      --wl-tile-bg: #27272a;
+      --wl-tile-hover: #323236;
+      --wl-tile-selected: #e5e5db;
+      --wl-tile-selected-text: #121213;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE LAYOUT
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       3. HEADER & NAVIGATION
+       ========================================================================== */
+    header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--wg-green);
+      color: #ffffff;
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      background: var(--surface-elevated);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .game-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .game-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-elevated);
+    }
+
+    .icon-btn.used {
+      opacity: 0.35;
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==========================================================================
+       4. MODE SUB-BAR & BRAIN RANK STRIP
+       ========================================================================== */
+    .sub-bar {
+      width: 100%;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sub-bar-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .puzzle-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hard-badge {
+      display: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .hard-badge.visible { display: inline-block; }
+
+    .badge-count {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--wg-green);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .rank-strip {
+      width: 100%;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rank-strip-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .rank-badge-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--wg-yellow);
+      color: #121212;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .xp-bar-wrap {
+      flex: 1;
+      min-width: 80px;
+      max-width: 180px;
+      height: 7px;
+      background: var(--surface-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--wg-green), var(--wg-yellow));
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    .xp-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .crown-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: #f9df6d;
+      color: #121212;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .crown-pill.visible { display: inline-flex; }
+
+    /* ==========================================================================
+       5. MAIN GAME AREA & TOASTS
+       ========================================================================== */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-section {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+    }
+    .game-section.active {
+      display: flex;
+    }
+
+    .challenge-banner {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--wg-yellow);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .challenge-banner.visible { display: flex; }
+
+    #toast-container {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.2s ease forwards;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ==========================================================================
+       6. WORDGUESS STYLES
+       ========================================================================== */
+    .wg-hint-banner {
+      display: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--wg-green);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .wg-hint-banner.visible { display: inline-block; }
+
+    .wg-board {
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 330px;
+      margin: 4px auto 16px;
+    }
+
+    .wg-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .wg-row.shake {
+      animation: rowShake 0.42s ease;
+    }
+
+    @keyframes rowShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .wg-tile {
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 800;
+      text-transform: uppercase;
+      user-select: none;
+      transition: border-color 0.1s ease, background 0.1s ease;
+    }
+
+    .wg-tile.filled {
+      border-color: var(--border-strong);
+      animation: tilePop 0.12s ease;
+    }
+
+    .wg-tile.flip {
+      animation: tileFlip 0.48s ease forwards;
+    }
+
+    .wg-tile.win-bounce {
+      animation: tileBounce 0.55s ease;
+    }
+
+    .wg-tile.correct {
+      background: var(--wg-green);
+      border-color: var(--wg-green);
+      color: #ffffff;
+    }
+
+    .wg-tile.present {
+      background: var(--wg-yellow);
+      border-color: var(--wg-yellow);
+      color: #ffffff;
+    }
+
+    .wg-tile.absent {
+      background: var(--wg-gray);
+      border-color: var(--wg-gray);
+      color: #ffffff;
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes tileFlip {
+      0% { transform: rotateX(0deg); }
+      49% { transform: rotateX(90deg); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    @keyframes tileBounce {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-14px); }
+      65% { transform: translateY(3px); }
+    }
+
+    .wg-keyboard {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .kb-key {
+      flex: 1;
+      height: 52px;
+      max-width: 44px;
+      border-radius: 6px;
+      background: var(--wg-key-bg);
+      color: var(--wg-key-text);
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      transition: transform 0.08s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .kb-key:active {
+      transform: scale(0.94);
+    }
+
+    .kb-key.wide {
+      flex: 1.55;
+      max-width: 70px;
+      font-size: 12px;
+    }
+
+    .kb-key.correct { background: var(--wg-green); color: #ffffff; }
+    .kb-key.present { background: var(--wg-yellow); color: #ffffff; }
+    .kb-key.absent  { background: var(--wg-gray); color: #ffffff; }
+
+    .wg-post-actions {
+      display: none;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .wg-post-actions.visible { display: flex; }
+
+    /* ==========================================================================
+       7. WORDLINK STYLES
+       ========================================================================== */
+    .wl-subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .wl-archive-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .wl-archive-bar.visible { display: flex; }
+
+    .wl-archive-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .wl-board-wrap {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wl-solved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wl-banner {
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      color: #121212;
+      animation: bannerPop 0.32s ease;
+    }
+    .wl-banner.diff-0 { background: var(--wl-diff-0); }
+    .wl-banner.diff-1 { background: var(--wl-diff-1); }
+    .wl-banner.diff-2 { background: var(--wl-diff-2); }
+    .wl-banner.diff-3 { background: var(--wl-diff-3); }
+
+    .wl-banner-cat {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .wl-banner-words {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    @keyframes bannerPop {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .wl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .wl-tile {
+      min-height: 70px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: var(--wl-tile-bg);
+      color: var(--text);
+      font-size: clamp(11px, 2.7vw, 15px);
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      display: grid;
+      place-items: center;
+      line-height: 1.15;
+      word-break: break-word;
+      user-select: none;
+      border: 2px solid transparent;
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .wl-tile:hover {
+      background: var(--wl-tile-hover);
+    }
+
+    .wl-tile.selected {
+      background: var(--wl-tile-selected);
+      color: var(--wl-tile-selected-text);
+      transform: scale(0.97);
+    }
+
+    .wl-tile.hinted {
+      border-color: var(--wg-green);
+      box-shadow: 0 0 0 2px rgba(106, 170, 100, 0.35);
+    }
+
+    .wl-tile.shake {
+      animation: rowShake 0.4s ease;
+    }
+
+    .wl-mistakes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .wl-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .wl-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--wl-tile-selected);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .wl-dot.lost {
+      opacity: 0.16;
+      transform: scale(0.65);
+    }
+
+    .wl-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       8. BUTTONS & MODALS
+       ========================================================================== */
+    .btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline {
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+      background: transparent;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-elevated);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-green {
+      background: var(--wg-green);
+      color: #ffffff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+    .modal-close:hover { background: var(--surface-elevated); color: var(--text); }
+
+    .modal-body p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .example-row {
+      display: flex;
+      gap: 5px;
+      margin: 8px 0 6px;
+    }
+
+    .example-tile {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--border);
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .example-tile.correct { background: var(--wg-green); border-color: var(--wg-green); color: #fff; }
+    .example-tile.present { background: var(--wg-yellow); border-color: var(--wg-yellow); color: #fff; }
+    .example-tile.absent  { background: var(--wg-gray); border-color: var(--wg-gray); color: #fff; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle.on { background: var(--wg-green); }
+    .toggle.on::after { transform: translateX(20px); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: var(--surface-elevated);
+      border-radius: 10px;
+      padding: 10px 4px;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .dist-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .dist-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dist-label { width: 14px; text-align: center; }
+
+    .dist-bar-wrap { flex: 1; }
+
+    .dist-bar {
+      background: var(--wg-gray);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-align: right;
+      min-width: 24px;
+    }
+
+    .dist-bar.highlight { background: var(--wg-green); }
+
+    .wl-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .wl-legend-item {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #121212;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       9. WISDOM POPUP, VAULT & CHALLENGE-A-FRIEND STYLES
+       ========================================================================== */
+    .wisdom-modal {
+      max-width: 460px;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .wisdom-hero {
+      position: relative;
+      padding: 20px 22px 16px;
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 55%, #40916c 100%);
+      color: #ffffff;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .wisdom-hero.rarity-rare {
+      background: linear-gradient(135deg, #1d3557 0%, #2b59c3 60%, #457b9d 100%);
+    }
+
+    .wisdom-hero.rarity-legendary {
+      background: linear-gradient(135deg, #7c2d12 0%, #b45309 50%, #eab308 100%);
+    }
+
+    .wisdom-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .rarity-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .wisdom-close-light {
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .wisdom-close-light:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .wisdom-congrats {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .wisdom-xp-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .xp-chip {
+      background: rgba(0, 0, 0, 0.28);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .wisdom-content {
+      padding: 18px 20px 20px;
+      max-height: 60dvh;
+      overflow-y: auto;
+    }
+
+    .wisdom-card-block {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .wisdom-block-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--wg-green);
+      margin-bottom: 6px;
+    }
+
+    .wisdom-block-label.quote-label {
+      color: var(--wg-yellow);
+    }
+
+    .wisdom-fact-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .wisdom-quote-text {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .wisdom-author {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .wisdom-author-role {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .confetti-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiFall 1.3s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(115px) rotate(320deg); opacity: 0; }
+    }
+
+    .vault-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .vault-filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .vault-filter-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .vault-filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .vault-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vault-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-elevated);
+    }
+
+    .vault-item.locked {
+      opacity: 0.58;
+      border-style: dashed;
+    }
+
+    .vault-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .vault-rarity {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: var(--wg-green);
+    }
+    .vault-rarity.rare { background: #2b59c3; }
+    .vault-rarity.legendary { background: #b45309; }
+
+    .form-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--surface-elevated);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .form-tab {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .form-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--wg-green);
+    }
+
+    .challenge-output {
+      display: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .challenge-output.visible { display: block; }
+
+    .code-preview {
+      font-family: monospace;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      word-break: break-all;
+      margin: 6px 0 10px;
+      color: var(--text);
+    }
+
+    @media (max-width: 520px) {
+      .header-inner { padding: 8px 10px; }
+      .brand-title { font-size: 19px; }
+      .game-pill { padding: 5px 11px; font-size: 12px; }
+      .icon-btn { width: 32px; height: 32px; }
+      .kb-key { height: 48px; font-size: 13px; }
+      .wl-tile { min-height: 58px; }
+      .xp-bar-wrap { max-width: 110px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <span class="brand-title">LexiDaily</span>
+      </div>
+
+      <nav class="nav-center" aria-label="Game Switcher">
+        <button class="game-pill active" id="tab-wordguess" data-game="wordguess">WordGuess</button>
+        <button class="game-pill" id="tab-wordlink" data-game="wordlink">WordLink</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-vault" title="Wisdom Vault Collection" aria-label="Wisdom Vault">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="badge-count" id="vault-badge">0</span>
+        </button>
+        <button class="icon-btn" id="btn-challenge" title="Challenge a Friend" aria-label="Challenge a Friend">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-hint" title="Hint (1 per game)" aria-label="Hint">
+          <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-stats" title="Statistics" aria-label="Statistics">
+          <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-help" title="How to Play &amp; Settings" aria-label="How to Play">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-sound" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-theme" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+          <svg id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MODE SUB-BAR ================= -->
+  <div class="sub-bar">
+    <div class="sub-bar-inner">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="mode-daily">Daily</button>
+        <button class="mode-btn" id="mode-unlimited">Unlimited</button>
+      </div>
+      <div class="puzzle-meta">
+        <span class="hard-badge" id="hard-mode-badge">Hard</span>
+        <span id="puzzle-label">Daily #1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BRAIN RANK & XP STRIP ================= -->
+  <div class="rank-strip">
+    <div class="rank-strip-inner">
+      <div class="rank-pill">
+        <span class="rank-badge-icon" id="rank-tier-num">1</span>
+        <span id="rank-name">Novice</span>
+      </div>
+      <div class="xp-bar-wrap" title="Brain Rank Progress">
+        <div class="xp-bar-fill" id="xp-bar-fill"></div>
+      </div>
+      <span class="xp-text" id="xp-text">0 XP</span>
+      <span class="crown-pill" id="daily-crown-pill">Daily Double Crown</span>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ================= MAIN GAME AREA ================= -->
+  <main>
+    <div class="challenge-banner" id="challenge-banner">
+      <span id="challenge-banner-text">Friend Challenge Active</span>
+      <button class="btn btn-outline" id="btn-exit-challenge" style="padding:4px 12px;font-size:12px;">Exit</button>
+    </div>
+
+    <!-- GAME 1: WORDGUESS -->
+    <section class="game-section active" id="section-wordguess" aria-label="WordGuess Game">
+      <div class="wg-hint-banner" id="wg-hint-banner"></div>
+      <div class="wg-board" id="wg-board"></div>
+      <div class="wg-keyboard" id="wg-keyboard"></div>
+      <div class="wg-post-actions" id="wg-post-actions">
+        <button class="btn btn-green" id="wg-btn-share-inline">Share Result</button>
+        <button class="btn btn-primary" id="wg-btn-next">Next Word</button>
+      </div>
+    </section>
+
+    <!-- GAME 2: WORDLINK -->
+    <section class="game-section" id="section-wordlink" aria-label="WordLink Game">
+      <div class="wl-subtitle">Create four groups of four related words!</div>
+      <div class="wl-archive-bar" id="wl-archive-bar">
+        <label for="wl-archive-select">Archive Puzzle:</label>
+        <select class="wl-archive-select" id="wl-archive-select"></select>
+      </div>
+      <div class="wl-board-wrap">
+        <div class="wl-solved-list" id="wl-solved-list"></div>
+        <div class="wl-grid" id="wl-grid"></div>
+      </div>
+      <div class="wl-mistakes" id="wl-mistakes-row">
+        <span>Mistakes remaining:</span>
+        <div class="wl-dots" id="wl-dots"></div>
+      </div>
+      <div class="wl-controls" id="wl-controls">
+        <button class="btn btn-outline" id="wl-btn-shuffle">Shuffle</button>
+        <button class="btn btn-outline" id="wl-btn-deselect" disabled>Deselect All</button>
+        <button class="btn btn-primary" id="wl-btn-submit" disabled>Submit</button>
+      </div>
+      <div class="wg-post-actions" id="wl-post-actions">
+        <button class="btn btn-green" id="wl-btn-share-inline">Share Result</button>
+        <button class="btn btn-primary" id="wl-btn-next-inline">Next Puzzle</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL: HELP & SETTINGS ================= -->
+  <div class="modal-backdrop" id="modal-help">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="help-title">How to Play</h2>
+        <button class="modal-close" data-close="modal-help">&times;</button>
+      </div>
+      <div class="modal-body" id="help-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: STATS ================= -->
+  <div class="modal-backdrop" id="modal-stats">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="stats-title">Statistics</h2>
+        <button class="modal-close" data-close="modal-stats">&times;</button>
+      </div>
+      <div class="modal-body" id="stats-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LEVEL COMPLETE WISDOM POPUP ================= -->
+  <div class="modal-backdrop" id="modal-wisdom">
+    <div class="modal wisdom-modal" role="dialog" aria-modal="true" aria-labelledby="wisdom-congrats-title">
+      <div class="wisdom-hero" id="wisdom-hero">
+        <div class="wisdom-hero-top">
+          <span class="rarity-tag" id="wisdom-rarity-tag">COMMON CARD</span>
+          <button class="modal-close wisdom-close-light" data-close="modal-wisdom">&times;</button>
+        </div>
+        <h2 class="wisdom-congrats" id="wisdom-congrats-title">Level Complete!</h2>
+        <div style="font-size:13px;opacity:0.92;" id="wisdom-subtitle">You unlocked a new Wisdom Card</div>
+        <div class="wisdom-xp-row" id="wisdom-xp-row"></div>
+      </div>
+      <div class="wisdom-content">
+        <div class="wisdom-card-block">
+          <div class="wisdom-block-label">Amazing Hidden Fact</div>
+          <p class="wisdom-fact-text" id="wisdom-fact-text"></p>
+        </div>
+        <div class="wisdom-card-block">
+          <div class="wisdom-block-label quote-label">Timeless Wisdom</div>
+          <div class="wisdom-quote-text" id="wisdom-quote-text"></div>
+          <div class="wisdom-author" id="wisdom-author"></div>
+          <div class="wisdom-author-role" id="wisdom-author-role"></div>
+        </div>
+        <div class="modal-footer" style="margin-top:10px;">
+          <button class="btn btn-green" id="wisdom-btn-share">Share</button>
+          <button class="btn btn-outline" id="wisdom-btn-vault">My Vault</button>
+          <button class="btn btn-primary" id="wisdom-btn-continue">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: WISDOM VAULT ================= -->
+  <div class="modal-backdrop" id="modal-vault">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vault-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="vault-title">Wisdom Vault</h2>
+        <button class="modal-close" data-close="modal-vault">&times;</button>
+      </div>
+      <div class="modal-body" id="vault-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CHALLENGE A FRIEND ================= -->
+  <div class="modal-backdrop" id="modal-challenge">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="challenge-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="challenge-title">Challenge a Friend</h2>
+        <button class="modal-close" data-close="modal-challenge">&times;</button>
+      </div>
+      <div class="modal-body" id="challenge-body"></div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* ==========================================================================
+       1. CONSTANTS, CURATED WORDS, PUZZLES, RANKS & WISDOM CARDS (PURE ASCII)
+       ========================================================================== */
+    var NL = String.fromCharCode(10);
+    var ICONS = {
+      green: String.fromCodePoint(0x1F7E9),
+      yellow: String.fromCodePoint(0x1F7E8),
+      white: String.fromCodePoint(0x2B1C),
+      blue: String.fromCodePoint(0x1F7E6),
+      purple: String.fromCodePoint(0x1F7EA),
+      backspace: String.fromCodePoint(0x232B)
+    };
+
+    var WORDGUESS_WORDS = [
+      "ABOUT", "ABOVE", "ACTOR", "ACUTE", "ADMIT", "ADOPT", "ADULT", "AFTER", "AGAIN", "AGENT",
+      "AGREE", "AHEAD", "ALARM", "ALBUM", "ALERT", "ALIKE", "ALIVE", "ALLOW", "ALONE", "ALONG",
+      "ALTER", "AMBER", "AMONG", "ANGEL", "ANGER", "ANGLE", "ANGRY", "ANKLE", "APART", "APPLE",
+      "APPLY", "ARENA", "ARGUE", "ARISE", "ARMOR", "AROMA", "ARROW", "ASSET", "AUDIO", "AUDIT",
+      "AVOID", "AWAKE", "AWARD", "AWARE", "BADGE", "BAKER", "BASIC", "BASIN", "BASIS", "BEACH",
+      "BEARD", "BEAST", "BEGIN", "BEING", "BELOW", "BENCH", "BERRY", "BIRTH", "BLACK", "BLADE",
+      "BLAME", "BLANK", "BLAST", "BLAZE", "BLEND", "BLESS", "BLIND", "BLINK", "BLOCK", "BLOOM",
+      "BOARD", "BOAST", "BONUS", "BOOST", "BOOTH", "BOUND", "BRAIN", "BRAKE", "BRAND", "BRAVE",
+      "BREAD", "BREAK", "BREED", "BRICK", "BRIDE", "BRIEF", "BRING", "BRISK", "BROAD", "BROKE",
+      "BROOK", "BROWN", "BRUSH", "BUILD", "BUNCH", "BURST", "CABIN", "CABLE", "CAMEL", "CANDY",
+      "CARGO", "CARRY", "CARVE", "CATCH", "CAUSE", "CEDAR", "CHAIN", "CHAIR", "CHALK", "CHAMP",
+      "CHANT", "CHAOS", "CHARM", "CHART", "CHASE", "CHEAP", "CHECK", "CHEEK", "CHEER", "CHESS",
+      "CHEST", "CHIEF", "CHILD", "CHILL", "CHIME", "CHINA", "CHORD", "CHOSE", "CIVIC", "CIVIL",
+      "CLAIM", "CLAMP", "CLASH", "CLASS", "CLEAN", "CLEAR", "CLERK", "CLICK", "CLIFF", "CLIMB",
+      "CLING", "CLOAK", "CLOCK", "CLONE", "CLOSE", "CLOTH", "CLOUD", "CLOWN", "COACH", "COAST",
+      "COBRA", "COCOA", "COMET", "COMIC", "CORAL", "COUCH", "COUGH", "COULD", "COUNT", "COURT",
+      "COVER", "CRACK", "CRAFT", "CRANE", "CRASH", "CRATE", "CRAVE", "CRAWL", "CRAZE", "CRAZY",
+      "CREAM", "CREEK", "CREEP", "CREST", "CRISP", "CROSS", "CROWD", "CROWN", "CRUDE", "CRUEL",
+      "CRUSH", "CRUST", "CURVE", "CYCLE", "DAILY", "DAIRY", "DAISY", "DANCE", "DEALT", "DEBUT",
+      "DECAY", "DECOR", "DECOY", "DELAY", "DELTA", "DENSE", "DEPOT", "DEPTH", "DERBY", "DIGIT",
+      "DINER", "DITCH", "DIVER", "DODGE", "DONOR", "DONUT", "DOUBT", "DOUGH", "DOZEN", "DRAFT",
+      "DRAIN", "DRAMA", "DRANK", "DRAPE", "DRAWN", "DREAD", "DREAM", "DRESS", "DRIED", "DRIFT",
+      "DRILL", "DRINK", "DRIVE", "DRONE", "DROOL", "DROOP", "DROWN", "DRUMS", "EAGER", "EAGLE",
+      "EARLY", "EARTH", "EASEL", "EATEN", "EBONY", "EDICT", "EERIE", "EIGHT", "ELBOW", "ELDER",
+      "ELECT", "ELITE", "ELOPE", "ELUDE", "EMBER", "EMPTY", "ENACT", "ENEMY", "ENJOY", "ENTER",
+      "ENTRY", "ENVOY", "EPOCH", "EQUAL", "EQUIP", "ERASE", "ERECT", "ERODE", "ERROR", "ERUPT",
+      "ESSAY", "ETHER", "ETHIC", "EVADE", "EVENT", "EVERY", "EXACT", "EXALT", "EXCEL", "EXERT",
+      "EXILE", "EXIST", "EXTRA", "FABLE", "FACET", "FAINT", "FAIRY", "FAITH", "FALSE", "FANCY",
+      "FAULT", "FAUNA", "FAVOR", "FEAST", "FENCE", "FERRY", "FETCH", "FEVER", "FIBER", "FIELD",
+      "FIERY", "FIFTH", "FIFTY", "FIGHT", "FINAL", "FINCH", "FIRST", "FIXED", "FLAIR", "FLAKE",
+      "FLAME", "FLANK", "FLARE", "FLASH", "FLASK", "FLEET", "FLESH", "FLICK", "FLING", "FLINT",
+      "FLOAT", "FLOCK", "FLOOD", "FLOOR", "FLORA", "FLOUR", "FLUID", "FLUKE", "FLUTE", "FOCAL",
+      "FOCUS", "FOGGY", "FORCE", "FORGE", "FORTH", "FORTY", "FORUM", "FOUND", "FOYER", "FRAIL",
+      "FRAME", "FRANK", "FRAUD", "FREAK", "FRESH", "FRIAR", "FRIED", "FRONT", "FROST", "FROWN",
+      "FROZE", "FRUIT", "FUDGE", "FULLY", "FUNGI", "FUNNY", "FUZZY", "GAUGE", "GAVEL", "GAZER",
+      "GECKO", "GENIE", "GENRE", "GHOST", "GIANT", "GIDDY", "GIVEN", "GIZMO", "GLADE", "GLAND",
+      "GLARE", "GLASS", "GLAZE", "GLEAM", "GLEAN", "GLIDE", "GLINT", "GLOBE", "GLOOM", "GLORY",
+      "GLOSS", "GLOVE", "GLYPH", "GNOME", "GOING", "GOOSE", "GORGE", "GOUGE", "GRACE", "GRADE",
+      "GRAFT", "GRAIL", "GRAIN", "GRAND", "GRANT", "GRAPE", "GRAPH", "GRASP", "GRASS", "GRATE",
+      "GRAVE", "GRAVY", "GRAZE", "GREAT", "GREED", "GREEN", "GREET", "GRIEF", "GRILL", "GRIME",
+      "GRIND", "GRIPE", "GROAN", "GROOM", "GROPE", "GROSS", "GROUP", "GROVE", "GROWL", "GROWN",
+      "GRUEL", "GRUFF", "GRUNT", "GUARD", "GUAVA", "GUESS", "GUEST", "GUIDE", "GUILD", "GUILE",
+      "GUILT", "GUISE", "GULCH", "GULLY", "GUMMY", "GUPPY", "GUSTO", "HABIT", "HAIRY", "HALVE",
+      "HANDY", "HAPPY", "HARDY", "HAREM", "HARPY", "HARSH", "HASTE", "HASTY", "HATCH", "HATER",
+      "HAUNT", "HAVEN", "HAVOC", "HAZEL", "HEADY", "HEARD", "HEART", "HEATH", "HEAVE", "HEAVY",
+      "HEDGE", "HEFTY", "HEIST", "HELIX", "HELLO", "HENCE", "HERON", "HILLY", "HINGE", "HIPPO",
+      "HITCH", "HOARD", "HOBBY", "HOIST", "HOLLY", "HOMER", "HONEY", "HONOR", "HORDE", "HORSE",
+      "HOTEL", "HOUND", "HOUSE", "HOVEL", "HOVER", "HOWDY", "HUMAN", "HUMID", "HUMOR", "HUMPH",
+      "HUMUS", "HUNCH", "HUNKY", "HURRY", "HUSKY", "HYDRA", "HYENA", "ICING", "IDEAL", "IDIOM",
+      "IDIOT", "IDLER", "IGLOO", "IMAGE", "IMBUE", "IMPEL", "IMPLY", "INANE", "INBOX", "INCUR",
+      "INDEX", "INEPT", "INERT", "INFER", "INGOT", "INLAY", "INLET", "INNER", "INPUT", "INTER",
+      "INTRO", "IONIC", "IRATE", "IRONY", "ISLET", "ISSUE", "ITCHY", "IVORY", "JAUNT", "JAZZY",
+      "JELLY", "JERKY", "JETTY", "JEWEL", "JIFFY", "JOINT", "JOKER", "JOLLY", "JOUST", "JUDGE",
+      "JUICE", "JUICY", "JUMBO", "JUMPY", "JUNTA", "JUROR", "KAPPA", "KARMA", "KAYAK", "KEBAB",
+      "KHAKI", "KINKY", "KIOSK", "KITTY", "KNACK", "KNAVE", "KNEAD", "KNEEL", "KNELT", "KNIFE",
+      "KNOCK", "KNOLL", "KNOWN", "KOALA", "KRILL", "LABEL", "LABOR", "LADEN", "LADLE", "LAGER",
+      "LANCE", "LANKY", "LAPEL", "LAPSE", "LARGE", "LARVA", "LASER", "LASSO", "LATCH", "LATER",
+      "LATHE", "LATTE", "LAUGH", "LAYER", "LEACH", "LEAFY", "LEAKY", "LEANT", "LEAPT", "LEARN",
+      "LEASE", "LEASH", "LEAST", "LEAVE", "LEDGE", "LEECH", "LEERY", "LEFTY", "LEGAL", "LEGGY",
+      "LEMON", "LEMUR", "LEPER", "LEVEL", "LEVER", "LIBEL", "LIGHT", "LIKEN", "LILAC", "LIMBO",
+      "LIMIT", "LINEN", "LINER", "LINGO", "LIPID", "LITHE", "LIVER", "LIVID", "LLAMA", "LOAMY",
+      "LOATH", "LOBBY", "LOCAL", "LOCUS", "LODGE", "LOFTY", "LOGIC", "LOGIN", "LOOPY", "LOOSE",
+      "LORRY", "LOSER", "LOUSE", "LOUSY", "LOVER", "LOWER", "LOWLY", "LOYAL", "LUCID", "LUCKY",
+      "LUMEN", "LUMPY", "LUNAR", "LUNCH", "LUNGE", "LUPUS", "LURCH", "LURID", "LUSTY", "LYING",
+      "LYMPH", "LYRIC", "MACAW", "MACHO", "MACRO", "MADAM", "MADLY", "MAFIA", "MAGIC", "MAGMA",
+      "MAIZE", "MAJOR", "MAKER", "MAMBO", "MAMMA", "MANGA", "MANGE", "MANGO", "MANGY", "MANIA",
+      "MANIC", "MANLY", "MANOR", "MAPLE", "MARCH", "MARRY", "MARSH", "MASON", "MASSE", "MATCH",
+      "MATEY", "MAUVE", "MAXIM", "MAYBE", "MAYOR", "MEALY", "MEANT", "MEATY", "MECCA", "MEDAL",
+      "MEDIA", "MEDIC", "MELEE", "MELON", "MERCY", "MERGE", "MERIT", "MERRY", "METAL", "METER",
+      "METRO", "MICRO", "MIDGE", "MIDST", "MIGHT", "MILKY", "MIMIC", "MINCE", "MINER", "MINIM",
+      "MINOR", "MINTY", "MINUS", "MIRTH", "MISER", "MISSY", "MOCHA", "MODAL", "MODEL", "MODEM",
+      "MOGUL", "MOIST", "MOLAR", "MOLDY", "MONEY", "MONTH", "MOODY", "MOOSE", "MORAL", "MORON",
+      "MORPH", "MOSSY", "MOTEL", "MOTIF", "MOTOR", "MOTTO", "MOULT", "MOUND", "MOUNT", "MOURN",
+      "MOUSE", "MOUTH", "MOVER", "MOVIE", "MOWER", "MUCKY", "MUCUS", "MUDDY", "MULCH", "MUMMY",
+      "MUNCH", "MURAL", "MURKY", "MUSHY", "MUSIC", "MUSKY", "MUSTY", "MYRRH", "NADIR", "NAIVE",
+      "NANNY", "NASAL", "NASTY", "NATAL", "NAVAL", "NAVEL", "NEEDY", "NEIGH", "NERDY", "NERVE",
+      "NEVER", "NEWER", "NEWLY", "NICER", "NICHE", "NIECE", "NIGHT", "NINJA", "NINNY", "NINTH",
+      "NOBLE", "NOBLY", "NOISE", "NOISY", "NOMAD", "NOOSE", "NORTH", "NOSEY", "NOTCH", "NOVEL",
+      "NUDGE", "NURSE", "NUTTY", "NYLON", "NYMPH", "OAKEN", "OBESE", "OCCUR", "OCEAN", "OCTAL",
+      "OCTET", "ODDER", "ODDLY", "OFFAL", "OFFER", "OFTEN", "OLDEN", "OLDER", "OLIVE", "OMBRE",
+      "OMEGA", "ONION", "ONSET", "OPERA", "OPINE", "OPIUM", "OPTIC", "ORBIT", "ORDER", "ORGAN",
+      "OTHER", "OTTER", "OUGHT", "OUNCE", "OUTDO", "OUTER", "OUTGO", "OVARY", "OVATE", "OVERT",
+      "OVINE", "OVOID", "OWING", "OWNER", "OXIDE", "OZONE", "PADDY", "PAGAN", "PAINT", "PALER",
+      "PALSY", "PANEL", "PANIC", "PANSY", "PAPAL", "PAPER", "PARER", "PARKA", "PARRY", "PARSE",
+      "PARTY", "PASTA", "PASTE", "PASTY", "PATCH", "PATIO", "PATSY", "PATTY", "PAUSE", "PAYEE",
+      "PAYER", "PEACE", "PEACH", "PEARL", "PECAN", "PEDAL", "PENAL", "PENCE", "PENNE", "PENNY",
+      "PERCH", "PERIL", "PERKY", "PESKY", "PESTO", "PETAL", "PETTY", "PHASE", "PHONE", "PHONY",
+      "PHOTO", "PIANO", "PICKY", "PIECE", "PIETY", "PIGGY", "PILOT", "PINCH", "PINEY", "PINKY",
+      "PINTO", "PIPER", "PIQUE", "PITCH", "PITHY", "PIVOT", "PIXEL", "PIXIE", "PIZZA", "PLACE",
+      "PLAID", "PLAIN", "PLAIT", "PLANE", "PLANK", "PLANT", "PLATE", "PLAZA", "PLEAD", "PLEAT",
+      "PLIED", "PLIER", "PLUCK", "PLUMB", "PLUME", "PLUMP", "PLUNK", "PLUSH", "POESY", "POINT",
+      "POISE", "POKER", "POLAR", "POLKA", "POLYP", "POOCH", "POPPY", "PORCH", "POSER", "POSIT",
+      "POSSE", "POUCH", "POUND", "POUTY", "POWER", "PRANK", "PRAWN", "PREEN", "PRESS", "PRICE",
+      "PRICK", "PRIDE", "PRIED", "PRIME", "PRIMO", "PRINT", "PRIOR", "PRISM", "PRIVY", "PRIZE",
+      "PROBE", "PRONE", "PRONG", "PROOF", "PROSE", "PROUD", "PROVE", "PROWL", "PROXY", "PRUDE",
+      "PRUNE", "PSALM", "PUBIC", "PUDGY", "PUFFY", "PULPY", "PULSE", "PUNCH", "PUPIL", "PUPPY",
+      "PUREE", "PURER", "PURGE", "PURSE", "PUSHY", "PUTTY", "PYGMY", "QUACK", "QUAIL", "QUAKE",
+      "QUALM", "QUARK", "QUART", "QUASH", "QUASI", "QUEEN", "QUEER", "QUELL", "QUERY", "QUEST",
+      "QUEUE", "QUICK", "QUIET", "QUILL", "QUILT", "QUIRK", "QUITE", "QUOTA", "QUOTE", "QUOTH",
+      "RABBI", "RABID", "RACER", "RADAR", "RADII", "RADIO", "RAINY", "RAISE", "RAJAH", "RALLY",
+      "RALPH", "RAMEN", "RANCH", "RANDY", "RANGE", "RAPID", "RARER", "RASPY", "RATIO", "RATTY",
+      "RAVEN", "RAYON", "RAZOR", "REACH", "REACT", "READY", "REALM", "REARM", "REBAR", "REBEL",
+      "REBUS", "REBUT", "RECAP", "RECUR", "RECUT", "REEDY", "REFER", "REFIT", "REGAL", "REHAB",
+      "REIGN", "RELAX", "RELAY", "RELIC", "REMIT", "RENAL", "RENEW", "REPAY", "REPEL", "REPLY",
+      "RERUN", "RESET", "RESIN", "RETCH", "RETRO", "RETRY", "REUSE", "REVEL", "REVUE", "RHINO",
+      "RHYME", "RIDER", "RIDGE", "RIFLE", "RIGHT", "RIGID", "RIGOR", "RINSE", "RIPEN", "RIPER",
+      "RISEN", "RISER", "RISKY", "RIVAL", "RIVER", "RIVET", "ROACH", "ROAST", "ROBIN", "ROBOT",
+      "ROCKY", "RODEO", "ROGER", "ROGUE", "ROOMY", "ROOST", "ROTOR", "ROUGE", "ROUGH", "ROUND",
+      "ROUSE", "ROUTE", "ROVER", "ROWDY", "ROWER", "ROYAL", "RUDDY", "RUDER", "RUGBY", "RULER",
+      "RUMBA", "RUMOR", "RUPEE", "RURAL", "RUSTY", "SADLY", "SAFER", "SAINT", "SALAD", "SALLY",
+      "SALON", "SALSA", "SALTY", "SALVE", "SALVO", "SANDY", "SANER", "SAPPY", "SASSY", "SATIN",
+      "SATYR", "SAUCE", "SAUCY", "SAUNA", "SAUTE", "SAVOR", "SAVOY", "SAVVY", "SCALD", "SCALE",
+      "SCALP", "SCALY", "SCAMP", "SCANT", "SCARE", "SCARF", "SCARY", "SCENE", "SCENT", "SCION",
+      "SCOFF", "SCOLD", "SCONE", "SCOOP", "SCOPE", "SCORE", "SCORN", "SCOUR", "SCOUT", "SCOWL",
+      "SCRAM", "SCRAP", "SCREE", "SCREW", "SCRUB", "SCRUM", "SCUBA", "SEDAN", "SEEDY", "SEGUE",
+      "SEIZE", "SEMEN", "SENSE", "SEPIA", "SERIF", "SERUM", "SERVE", "SETUP", "SEVEN", "SEVER",
+      "SEWER", "SHACK", "SHADE", "SHADY", "SHAFT", "SHAKE", "SHAKY", "SHALE", "SHALL", "SHALT",
+      "SHAME", "SHANK", "SHAPE", "SHARD", "SHARE", "SHARK", "SHARP", "SHAVE", "SHAWL", "SHEAF",
+      "SHEAR", "SHEEN", "SHEEP", "SHEER", "SHEET", "SHEIK", "SHELF", "SHELL", "SHIED", "SHIFT",
+      "SHINE", "SHINY", "SHIRE", "SHIRK", "SHIRT", "SHOAL", "SHOCK", "SHONE", "SHOOK", "SHOOT",
+      "SHORE", "SHORN", "SHORT", "SHOUT", "SHOVE", "SHOWN", "SHOWY", "SHREW", "SHRUB", "SHRUG",
+      "SHUCK", "SHUNT", "SHUSH", "SHYLY", "SIEGE", "SIEVE", "SIGHT", "SIGMA", "SILKY", "SILLY",
+      "SINCE", "SINEW", "SINGE", "SIREN", "SISSY", "SIXTH", "SIXTY", "SKATE", "SKIER", "SKIFF",
+      "SKILL", "SKIMP", "SKIRT", "SKULK", "SKULL", "SKUNK", "SLACK", "SLAIN", "SLANG", "SLANT",
+      "SLASH", "SLATE", "SLEEK", "SLEEP", "SLEET", "SLEPT", "SLICE", "SLICK", "SLIDE", "SLIME",
+      "SLIMY", "SLING", "SLINK", "SLOOP", "SLOPE", "SLOSH", "SLOTH", "SLUMP", "SLUNG", "SLUNK",
+      "SLURP", "SLUSH", "SLYLY", "SMACK", "SMALL", "SMART", "SMASH", "SMEAR", "SMELL", "SMELT",
+      "SMILE", "SMIRK", "SMITE", "SMITH", "SMOCK", "SMOKE", "SMOKY", "SMOTE", "SNACK", "SNAIL",
+      "SNAKE", "SNAKY", "SNARE", "SNARL", "SNEAK", "SNEER", "SNIDE", "SNIFF", "SNIPE", "SNOOP",
+      "SNORE", "SNORT", "SNOUT", "SNOWY", "SNUCK", "SNUFF", "SOAPY", "SOBER", "SOGGY", "SOLAR",
+      "SOLID", "SOLVE", "SONAR", "SONIC", "SOOTH", "SOOTY", "SORRY", "SOUND", "SOUTH", "SOWER",
+      "SPACE", "SPADE", "SPANK", "SPARE", "SPARK", "SPASM", "SPAWN", "SPEAK", "SPEAR", "SPECK",
+      "SPEED", "SPELL", "SPELT", "SPEND", "SPENT", "SPERM", "SPICE", "SPICY", "SPIED", "SPIEL",
+      "SPIKE", "SPIKY", "SPILL", "SPILT", "SPINE", "SPINY", "SPIRE", "SPITE", "SPLAT", "SPLIT",
+      "SPOIL", "SPOKE", "SPOOF", "SPOOK", "SPOOL", "SPOON", "SPORE", "SPORT", "SPOUT", "SPRAY",
+      "SPREE", "SPRIG", "SPUNK", "SPURN", "SPURT", "SQUAD", "SQUAT", "SQUIB", "STACK", "STAFF",
+      "STAGE", "STAID", "STAIN", "STAIR", "STAKE", "STALE", "STALK", "STALL", "STAMP", "STAND",
+      "STANK", "STARE", "STARK", "START", "STASH", "STATE", "STAVE", "STEAD", "STEAK", "STEAL",
+      "STEAM", "STEED", "STEEL", "STEEP", "STEER", "STEIN", "STERN", "STICK", "STIFF", "STILL",
+      "STILT", "STING", "STINK", "STINT", "STOCK", "STOIC", "STOKE", "STOLE", "STOMP", "STONE",
+      "STONY", "STOOD", "STOOL", "STOOP", "STORE", "STORK", "STORM", "STORY", "STOUT", "STOVE",
+      "STRAP", "STRAW", "STRAY", "STRIP", "STRUT", "STUCK", "STUDY", "STUFF", "STUMP", "STUNG",
+      "STUNK", "STUNT", "STYLE", "SUAVE", "SUGAR", "SUING", "SUITE", "SULKY", "SULLY", "SUMAC",
+      "SUNNY", "SUPER", "SURER", "SURGE", "SURLY", "SUSHI", "SWAMI", "SWAMP", "SWARM", "SWASH",
+      "SWATH", "SWEAR", "SWEAT", "SWEEP", "SWEET", "SWELL", "SWEPT", "SWIFT", "SWILL", "SWINE",
+      "SWING", "SWIRL", "SWISH", "SWOON", "SWOOP", "SWORD", "SWORE", "SWORN", "SWUNG", "SYNOD",
+      "SYRUP", "TABBY", "TABLE", "TABOO", "TACIT", "TACKY", "TAFFY", "TAINT", "TAKEN", "TAKER",
+      "TALLY", "TALON", "TAMER", "TANGO", "TANGY", "TAPER", "TAPIR", "TARDY", "TAROT", "TASTE",
+      "TASTY", "TATTY", "TAUNT", "TAWNY", "TEACH", "TEARY", "TEASE", "TEDDY", "TEETH", "TEMPO",
+      "TENET", "TENOR", "TENSE", "TENTH", "TEPEE", "TEPID", "TERRA", "TERSE", "TESTY", "THANK",
+      "THEFT", "THEIR", "THEME", "THERE", "THESE", "THETA", "THICK", "THIEF", "THIGH", "THING",
+      "THINK", "THIRD", "THONG", "THORN", "THOSE", "THREE", "THREW", "THROB", "THROW", "THRUM",
+      "THUMB", "THUMP", "THYME", "TIARA", "TIBIA", "TIDAL", "TIGER", "TIGHT", "TILDE", "TIMER",
+      "TIMID", "TIPSY", "TITAN", "TITHE", "TITLE", "TOAST", "TODAY", "TODDY", "TOKEN", "TONAL",
+      "TONGA", "TONIC", "TOOTH", "TOPAZ", "TOPIC", "TORCH", "TORSO", "TORUS", "TOTAL", "TOTEM",
+      "TOUCH", "TOUGH", "TOWEL", "TOWER", "TOXIC", "TOXIN", "TRACE", "TRACK", "TRACT", "TRADE",
+      "TRAIL", "TRAIN", "TRAIT", "TRAMP", "TRASH", "TRAWL", "TREAD", "TREAT", "TREND", "TRIAD",
+      "TRIAL", "TRIBE", "TRICE", "TRICK", "TRIED", "TRIPE", "TRITE", "TROLL", "TROOP", "TROPE",
+      "TROUT", "TROVE", "TRUCE", "TRUCK", "TRUER", "TRULY", "TRUMP", "TRUNK", "TRUSS", "TRUST",
+      "TRUTH", "TRYST", "TUBAL", "TUBER", "TULIP", "TULLE", "TUMOR", "TUNIC", "TURBO", "TUTOR",
+      "TWANG", "TWEAK", "TWEED", "TWEET", "TWICE", "TWINE", "TWIRL", "TWIST", "TWIXT", "TYING",
+      "UDDER", "ULCER", "ULTRA", "UMBRA", "UNCLE", "UNCUT", "UNDER", "UNDID", "UNDUE", "UNFED",
+      "UNFIT", "UNIFY", "UNION", "UNITE", "UNITY", "UNLIT", "UNMET", "UNSET", "UNTIE", "UNTIL",
+      "UNWED", "UNZIP", "UPPER", "UPSET", "URBAN", "URINE", "USAGE", "USHER", "USING", "USUAL",
+      "USURP", "UTILE", "UTTER", "VAGUE", "VALET", "VALID", "VALOR", "VALUE", "VALVE", "VAPID",
+      "VAPOR", "VAULT", "VAUNT", "VEGAN", "VENOM", "VENUE", "VERGE", "VERSE", "VERSO", "VERVE",
+      "VICAR", "VIDEO", "VIGIL", "VIGOR", "VILLA", "VINYL", "VIOLA", "VIPER", "VIRAL", "VIRUS",
+      "VISIT", "VISOR", "VISTA", "VITAL", "VIVID", "VIXEN", "VOCAL", "VODKA", "VOGUE", "VOICE",
+      "VOILA", "VOMIT", "VOTER", "VOUCH", "VOWEL", "VYING", "WACKY", "WAFER", "WAGER", "WAGON",
+      "WAIST", "WAIVE", "WALTZ", "WARTY", "WASTE", "WATCH", "WATER", "WAVER", "WAXEN", "WEARY",
+      "WEAVE", "WEDGE", "WEEDY", "WEIGH", "WEIRD", "WELCH", "WELSH", "WENCH", "WHACK", "WHALE",
+      "WHARF", "WHEAT", "WHEEL", "WHELP", "WHERE", "WHICH", "WHIFF", "WHILE", "WHINE", "WHINY",
+      "WHIRL", "WHISK", "WHITE", "WHOLE", "WHOOP", "WHOSE", "WIDEN", "WIDER", "WIDOW", "WIDTH",
+      "WIELD", "WIGHT", "WILLY", "WIMPY", "WINCE", "WINCH", "WINDY", "WISER", "WISPY", "WITCH",
+      "WITTY", "WOKEN", "WOMAN", "WOMEN", "WOODY", "WOOER", "WOOLY", "WOOZY", "WORDY", "WORLD",
+      "WORRY", "WORSE", "WORST", "WORTH", "WOULD", "WOUND", "WOVEN", "WRACK", "WRATH", "WREAK",
+      "WRECK", "WREST", "WRING", "WRIST", "WRITE", "WRONG", "WROTE", "WRUNG", "WRYLY", "YACHT",
+      "YEARN", "YEAST", "YIELD", "YOUNG", "YOUTH", "ZEBRA", "ZESTY", "ZONAL"
+    ];
+
+    var WORDLINK_PUZZLES = [
+      {
+        id: 1,
+        title: "Everyday Classics",
+        groups: [
+          { category: "TROPICAL FRUITS", words: ["MANGO", "PAPAYA", "GUAVA", "LYCHEE"], diff: 0 },
+          { category: "STRING INSTRUMENTS", words: ["VIOLIN", "CELLO", "HARP", "BANJO"], diff: 1 },
+          { category: "PLANETS", words: ["MARS", "VENUS", "SATURN", "MERCURY"], diff: 2 },
+          { category: "WORDS BEFORE 'BOARD'", words: ["SKATE", "CHALK", "KEY", "SNOW"], diff: 3 }
+        ]
+      },
+      {
+        id: 2,
+        title: "World & Wonder",
+        groups: [
+          { category: "COFFEE DRINKS", words: ["LATTE", "MOCHA", "ESPRESSO", "MACCHIATO"], diff: 0 },
+          { category: "WORLD CURRENCIES", words: ["RUPEE", "YEN", "EURO", "PESO"], diff: 1 },
+          { category: "PRECIOUS GEMS", words: ["RUBY", "EMERALD", "TOPAZ", "OPAL"], diff: 2 },
+          { category: "THINGS WITH KEYS", words: ["PIANO", "MAP", "LOCK", "FLORIDA"], diff: 3 }
+        ]
+      },
+      {
+        id: 3,
+        title: "Nature & Motion",
+        groups: [
+          { category: "WEATHER PHENOMENA", words: ["HAIL", "SLEET", "MIST", "GALE"], diff: 0 },
+          { category: "OCEAN CREATURES", words: ["WHALE", "SHARK", "SQUID", "CORAL"], diff: 1 },
+          { category: "CHESS PIECES", words: ["ROOK", "BISHOP", "KNIGHT", "PAWN"], diff: 2 },
+          { category: "WORDS AFTER 'SUN'", words: ["FLOWER", "GLASS", "BURN", "DIAL"], diff: 3 }
+        ]
+      },
+      {
+        id: 4,
+        title: "Kitchen & Craft",
+        groups: [
+          { category: "SPICES", words: ["CUMIN", "SAFFRON", "CARDAMOM", "CLOVE"], diff: 0 },
+          { category: "FABRIC TYPES", words: ["DENIM", "VELVET", "LINEN", "SILK"], diff: 1 },
+          { category: "GEOMETRIC SHAPES", words: ["PRISM", "CONE", "CUBE", "SPHERE"], diff: 2 },
+          { category: "PALINDROMES", words: ["RADAR", "LEVEL", "KAYAK", "CIVIC"], diff: 3 }
+        ]
+      },
+      {
+        id: 5,
+        title: "Sports & Style",
+        groups: [
+          { category: "FOOTWEAR", words: ["LOAFER", "SANDAL", "SNEAKER", "BOOT"], diff: 0 },
+          { category: "RACKET SPORTS", words: ["TENNIS", "SQUASH", "BADMINTON", "PADEL"], diff: 1 },
+          { category: "SHADES OF BLUE", words: ["COBALT", "INDIGO", "AZURE", "NAVY"], diff: 2 },
+          { category: "WORDS BEFORE 'LIGHT'", words: ["FLASH", "MOON", "SPOT", "HIGH"], diff: 3 }
+        ]
+      },
+      {
+        id: 6,
+        title: "Science & Cinema",
+        groups: [
+          { category: "MOVIE GENRES", words: ["THRILLER", "COMEDY", "HORROR", "WESTERN"], diff: 0 },
+          { category: "CHEMICAL ELEMENTS", words: ["CARBON", "HELIUM", "NEON", "ZINC"], diff: 1 },
+          { category: "LANDFORMS", words: ["CANYON", "PLATEAU", "DELTA", "FJORD"], diff: 2 },
+          { category: "THINGS WITH RINGS", words: ["BOXING", "TREE", "ONION", "CIRCUS"], diff: 3 }
+        ]
+      },
+      {
+        id: 7,
+        title: "Travel & Time",
+        groups: [
+          { category: "MODES OF TRANSPORT", words: ["TRAM", "FERRY", "SUBWAY", "GONDOLA"], diff: 0 },
+          { category: "UNITS OF TIME", words: ["DECADE", "CENTURY", "EPOCH", "FORTNIGHT"], diff: 1 },
+          { category: "EUROPEAN CAPITALS", words: ["LISBON", "PRAGUE", "VIENNA", "OSLO"], diff: 2 },
+          { category: "WORDS BEFORE 'HOUSE'", words: ["GREEN", "LIGHT", "TREE", "WARE"], diff: 3 }
+        ]
+      },
+      {
+        id: 8,
+        title: "Mind & Music",
+        groups: [
+          { category: "DANCE STYLES", words: ["SALSA", "TANGO", "WALTZ", "SAMBA"], diff: 0 },
+          { category: "BOARD GAMES", words: ["RISK", "CLUE", "SCRABBLE", "MONOPOLY"], diff: 1 },
+          { category: "PARTS OF A BOOK", words: ["SPINE", "INDEX", "PREFACE", "CHAPTER"], diff: 2 },
+          { category: "THINGS THAT CAN RUN", words: ["NOSE", "CLOCK", "ENGINE", "RIVER"], diff: 3 }
+        ]
+      },
+      {
+        id: 9,
+        title: "Wild & Wise",
+        groups: [
+          { category: "BIG CATS", words: ["JAGUAR", "CHEETAH", "PUMA", "LEOPARD"], diff: 0 },
+          { category: "TREES", words: ["MAPLE", "BIRCH", "CEDAR", "WILLOW"], diff: 1 },
+          { category: "MYTHICAL CREATURES", words: ["PHOENIX", "GRIFFIN", "PEGASUS", "SPHINX"], diff: 2 },
+          { category: "WORDS AFTER 'FIRE'", words: ["FLY", "WORK", "PLACE", "ALARM"], diff: 3 }
+        ]
+      },
+      {
+        id: 10,
+        title: "Art & Architecture",
+        groups: [
+          { category: "PASTA SHAPES", words: ["PENNE", "FUSILLI", "RAVIOLI", "FARFALLE"], diff: 0 },
+          { category: "ART MOVEMENTS", words: ["CUBISM", "BAROQUE", "GOTHIC", "SURREALISM"], diff: 1 },
+          { category: "TOOLS", words: ["CHISEL", "WRENCH", "MALLET", "PLIERS"], diff: 2 },
+          { category: "THINGS WITH HANDS", words: ["WATCH", "POKER", "BANANA", "DECK"], diff: 3 }
+        ]
+      },
+      {
+        id: 11,
+        title: "Seasons & Stars",
+        groups: [
+          { category: "BIRDS OF PREY", words: ["FALCON", "OSPREY", "HAWK", "EAGLE"], diff: 0 },
+          { category: "WINTER GEAR", words: ["MITTEN", "PARKA", "SCARF", "BEANIE"], diff: 1 },
+          { category: "CONSTELLATIONS", words: ["ORION", "LYRA", "DRACO", "CYGNUS"], diff: 2 },
+          { category: "WORDS BEFORE 'BALL'", words: ["SNOW", "CRYSTAL", "CANNON", "MEAT"], diff: 3 }
+        ]
+      },
+      {
+        id: 12,
+        title: "Tech & Treats",
+        groups: [
+          { category: "INSECTS", words: ["BEETLE", "CRICKET", "MANTIS", "FIREFLY"], diff: 0 },
+          { category: "BAKED GOODS", words: ["MUFFIN", "CROISSANT", "BAGEL", "SCONE"], diff: 1 },
+          { category: "COMPUTING TERMS", words: ["CACHE", "PIXEL", "ROUTER", "KERNEL"], diff: 2 },
+          { category: "THINGS THAT BOUNCE", words: ["CHECK", "BALL", "ECHO", "TRAMPOLINE"], diff: 3 }
+        ]
+      }
+    ];
+
+    var BRAIN_RANKS = [
+      { tier: 1, name: "Novice", minXp: 0 },
+      { tier: 2, name: "Apprentice", minXp: 150 },
+      { tier: 3, name: "Wordsmith", minXp: 400 },
+      { tier: 4, name: "Tactician", minXp: 800 },
+      { tier: 5, name: "Scholar", minXp: 1400 },
+      { tier: 6, name: "Grandmaster", minXp: 2200 },
+      { tier: 7, name: "Lexi Legend", minXp: 3500 }
+    ];
+
+    var WISDOM_CARDS = [
+      {
+        id: 1, rarity: "common",
+        fact: "Honey found sealed inside ancient Egyptian tombs over 3,000 years old remained naturally preserved because of its low moisture and natural acidity.",
+        quote: "You have power over your mind, not outside events. Realize this, and you will find strength.",
+        author: "Marcus Aurelius", role: "Roman Emperor & Stoic Philosopher"
+      },
+      {
+        id: 2, rarity: "common",
+        fact: "An octopus has three hearts, blue copper-based blood, and nine brains: one central brain plus a smaller neural cluster in each of its eight arms.",
+        quote: "Learning never exhausts the mind.",
+        author: "Leonardo da Vinci", role: "Renaissance Artist & Inventor"
+      },
+      {
+        id: 3, rarity: "rare",
+        fact: "A single day on Venus lasts longer than its entire year because Venus rotates on its axis more slowly than it completes one orbit around the Sun.",
+        quote: "Nothing in life is to be feared, it is only to be understood.",
+        author: "Marie Curie", role: "Physicist & Two-Time Nobel Laureate"
+      },
+      {
+        id: 4, rarity: "common",
+        fact: "Bananas are botanically classified as berries, while strawberries are not true berries because their seeds grow on the outside of the fruit.",
+        quote: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+        author: "Aristotle", role: "Ancient Greek Philosopher"
+      },
+      {
+        id: 5, rarity: "common",
+        fact: "The shortest war in recorded history took place in 1896 between Britain and Zanzibar and lasted between 38 and 45 minutes.",
+        quote: "An investment in knowledge pays the best interest.",
+        author: "Benjamin Franklin", role: "Inventor, Writer & Statesman"
+      },
+      {
+        id: 6, rarity: "rare",
+        fact: "Sharks have existed in Earth's oceans for over 400 million years, making them older than both trees and the rings of Saturn.",
+        quote: "Luck is what happens when preparation meets opportunity.",
+        author: "Seneca", role: "Roman Stoic Philosopher"
+      },
+      {
+        id: 7, rarity: "legendary",
+        fact: "There are more possible ways to shuffle a standard 52-card deck than there are atoms in the entire planet Earth.",
+        quote: "If I have seen further, it is by standing on the shoulders of giants.",
+        author: "Isaac Newton", role: "Physicist & Mathematician"
+      },
+      {
+        id: 8, rarity: "common",
+        fact: "The English word 'alphabet' comes directly from the first two letters of the ancient Greek script: alpha and beta.",
+        quote: "Wisdom begins in wonder.",
+        author: "Socrates", role: "Classical Greek Philosopher"
+      },
+      {
+        id: 9, rarity: "common",
+        fact: "Wombats are the only known animals that produce cube-shaped droppings, which keeps them from rolling off rocks when marking territory.",
+        quote: "A journey of a thousand miles begins with a single step.",
+        author: "Lao Tzu", role: "Ancient Chinese Philosopher"
+      },
+      {
+        id: 10, rarity: "rare",
+        fact: "Neutron stars are so extraordinarily dense that a single teaspoon of their material would weigh roughly a billion tons on Earth.",
+        quote: "Genius is one percent inspiration and ninety-nine percent perspiration.",
+        author: "Thomas Edison", role: "American Inventor & Innovator"
+      },
+      {
+        id: 11, rarity: "common",
+        fact: "Oxford University began teaching students in 1096, more than 300 years before the Aztec Empire founded the city of Tenochtitlan.",
+        quote: "The only person you are destined to become is the person you decide to be.",
+        author: "Ralph Waldo Emerson", role: "Essayist & Philosopher"
+      },
+      {
+        id: 12, rarity: "rare",
+        fact: "Human fingerprints are so unique that even identical twins who share the exact same DNA develop completely different ridge patterns.",
+        quote: "You cannot teach a man anything; you can only help him find it within himself.",
+        author: "Galileo Galilei", role: "Astronomer & Physicist"
+      },
+      {
+        id: 13, rarity: "common",
+        fact: "Clouds look light and fluffy, yet an average cumulus cloud contains enough water droplets to weigh around 500 metric tons.",
+        quote: "Whatever you are, be a good one.",
+        author: "Abraham Lincoln", role: "16th President of the United States"
+      },
+      {
+        id: 14, rarity: "legendary",
+        fact: "In 1843, Ada Lovelace published an algorithm for Charles Babbage's Analytical Engine, creating the first published computer program over a century before modern computers.",
+        quote: "Imagination is the discovering faculty, pre-eminently. It is that which penetrates into the unseen worlds around us.",
+        author: "Ada Lovelace", role: "Mathematician & First Programmer"
+      },
+      {
+        id: 15, rarity: "rare",
+        fact: "The word 'clue' originally meant a ball of yarn, inspired by the Greek myth of using a thread to navigate out of the Labyrinth.",
+        quote: "In the midst of chaos, there is also opportunity.",
+        author: "Sun Tzu", role: "Ancient Strategist & Author"
+      },
+      {
+        id: 16, rarity: "common",
+        fact: "Trees communicate and share nutrients underground through vast networks of fungal threads often called the Wood Wide Web.",
+        quote: "It is not the strongest of the species that survives, nor the most intelligent, but the one most responsive to change.",
+        author: "Charles Darwin", role: "Naturalist & Biologist"
+      },
+      {
+        id: 17, rarity: "common",
+        fact: "The human brain makes up only about 2 percent of body weight yet consumes roughly 20 percent of the body's daily energy.",
+        quote: "It is not what happens to you, but how you react to it that matters.",
+        author: "Epictetus", role: "Greek Stoic Philosopher"
+      },
+      {
+        id: 18, rarity: "rare",
+        fact: "A bolt of lightning heats the air around it to roughly 30,000 Kelvin, making it about five times hotter than the surface of the Sun.",
+        quote: "I attribute my success to this: I never gave or took any excuse.",
+        author: "Florence Nightingale", role: "Statistician & Nursing Pioneer"
+      },
+      {
+        id: 19, rarity: "common",
+        fact: "Sea otters hold hands while floating on their backs to sleep so ocean currents do not drift them apart during the night.",
+        quote: "It does not matter how slowly you go as long as you do not stop.",
+        author: "Confucius", role: "Ancient Chinese Teacher & Philosopher"
+      },
+      {
+        id: 20, rarity: "rare",
+        fact: "Sound travels more than four times faster through ocean water than it does through air because water molecules are packed much closer together.",
+        quote: "Chance favors the prepared mind.",
+        author: "Louis Pasteur", role: "Microbiologist & Chemist"
+      },
+      {
+        id: 21, rarity: "common",
+        fact: "The letter 'E' is the most frequently used letter in English, appearing in more than 11 percent of all written words.",
+        quote: "Go confidently in the direction of your dreams. Live the life you have imagined.",
+        author: "Henry David Thoreau", role: "Naturalist & Essayist"
+      },
+      {
+        id: 22, rarity: "legendary",
+        fact: "Voyager 1, launched in 1977, is the farthest human-made object in space and still sends radio signals across more than 24 billion kilometers.",
+        quote: "The greater danger for most of us lies not in setting our aim too high and falling short, but in setting our aim too low and achieving our mark.",
+        author: "Michelangelo", role: "Renaissance Sculptor & Painter"
+      },
+      {
+        id: 23, rarity: "common",
+        fact: "Honeybees perform a figure-eight 'waggle dance' inside the hive to tell fellow bees the exact direction and distance to rich flower patches.",
+        quote: "The beginning is the most important part of the work.",
+        author: "Plato", role: "Classical Greek Philosopher"
+      },
+      {
+        id: 24, rarity: "legendary",
+        fact: "Every single atom of iron in your blood was forged inside the core of an ancient massive star billions of years before Earth formed.",
+        quote: "Walking is man's best medicine, and discipline is the foundation of every lasting craft.",
+        author: "Hippocrates", role: "Ancient Greek Physician"
+      }
+    ];
+
+    /* ==========================================================================
+       2. UTILITIES: DATE SEED, SAFE STORAGE, SOUND ENGINE, TOAST & CLIPBOARD
+       ========================================================================== */
+    function getTodayDayIndex() {
+      var epoch = new Date(2025, 0, 1);
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.max(0, Math.floor((today - epoch) / 86400000));
+    }
+
+    var Storage = {
+      get: function(key, fallback) {
+        try {
+          var raw = localStorage.getItem("lexidaily_" + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set: function(key, val) {
+        try {
+          localStorage.setItem("lexidaily_" + key, JSON.stringify(val));
+        } catch (e) {}
+      }
+    };
+
+    var Sound = {
+      enabled: Storage.get("sound", true),
+      ctx: null,
+      ensure: function() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+          return this.ctx;
+        } catch (e) {
+          return null;
+        }
+      },
+      tone: function(freq, dur, type, vol, delay) {
+        var ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          var t0 = ctx.currentTime + (delay || 0);
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(vol || 0.08, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + (dur || 0.1));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + (dur || 0.1));
+        } catch (e) {}
+      },
+      tap: function() { this.tone(420, 0.04, "triangle", 0.05); },
+      flip: function(i) { this.tone(300 + i * 55, 0.07, "sine", 0.05); },
+      select: function() { this.tone(520, 0.05, "sine", 0.06); },
+      error: function() {
+        this.tone(190, 0.11, "sawtooth", 0.06, 0);
+        this.tone(150, 0.15, "sawtooth", 0.06, 0.11);
+      },
+      success: function() {
+        this.tone(523.25, 0.12, "triangle", 0.08, 0);
+        this.tone(659.25, 0.12, "triangle", 0.08, 0.09);
+        this.tone(783.99, 0.18, "triangle", 0.09, 0.18);
+      },
+      win: function() {
+        this.tone(523.25, 0.11, "triangle", 0.09, 0);
+        this.tone(659.25, 0.11, "triangle", 0.09, 0.1);
+        this.tone(783.99, 0.11, "triangle", 0.09, 0.2);
+        this.tone(1046.5, 0.28, "triangle", 0.1, 0.3);
+      }
+    };
+
+    function showToast(msg, duration) {
+      var container = document.getElementById("toast-container");
+      var el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(function() {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s ease";
+        setTimeout(function() { el.remove(); }, 220);
+      }, duration || 1800);
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Copied to clipboard!");
+      } catch (e) {
+        showToast("Could not copy automatically.");
+      }
+    }
+
+    /* ==========================================================================
+       3. PROGRESSION: BRAIN RANK, XP, DAILY DOUBLE CROWN & WISDOM VAULT
+       ========================================================================== */
+    var Progression = {
+      data: Storage.get("progression", {
+        xp: 0,
+        unlockedIds: [],
+        wgDailyWinDay: -1,
+        wlDailyWinDay: -1
+      }),
+      vaultFilter: "all",
+      lastCompletedGame: "wordguess",
+
+      getRankInfo: function(xp) {
+        var current = BRAIN_RANKS[0];
+        var next = BRAIN_RANKS[1] || null;
+        for (var i = 0; i < BRAIN_RANKS.length; i++) {
+          if (xp >= BRAIN_RANKS[i].minXp) {
+            current = BRAIN_RANKS[i];
+            next = BRAIN_RANKS[i + 1] || null;
+          }
+        }
+        var progressPct = next
+          ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100))
+          : 100;
+        return { current: current, next: next, progressPct: progressPct };
+      },
+
+      hasDailyDouble: function() {
+        var today = getTodayDayIndex();
+        return this.data.wgDailyWinDay === today && this.data.wlDailyWinDay === today;
+      },
+
+      save: function() {
+        Storage.set("progression", this.data);
+      },
+
+      updateHeaderStrip: function() {
+        var info = this.getRankInfo(this.data.xp);
+        document.getElementById("rank-tier-num").textContent = String(info.current.tier);
+        document.getElementById("rank-name").textContent = info.current.name;
+        document.getElementById("xp-bar-fill").style.width = info.progressPct + "%";
+        document.getElementById("xp-text").textContent = info.next
+          ? (this.data.xp + " / " + info.next.minXp + " XP")
+          : (this.data.xp + " XP (MAX)");
+        document.getElementById("daily-crown-pill").classList.toggle("visible", this.hasDailyDouble());
+        document.getElementById("vault-badge").textContent = String(this.data.unlockedIds.length);
+      },
+
+      pickWisdomCard: function() {
+        var self = this;
+        var locked = WISDOM_CARDS.filter(function(c) {
+          return self.data.unlockedIds.indexOf(c.id) === -1;
+        });
+        if (locked.length > 0) {
+          var card = locked[Math.floor(Math.random() * locked.length)];
+          this.data.unlockedIds.push(card.id);
+          return { card: card, isNew: true };
+        }
+        var existing = WISDOM_CARDS[Math.floor(Math.random() * WISDOM_CARDS.length)];
+        return { card: existing, isNew: false };
+      },
+
+      onLevelComplete: function(game, meta) {
+        this.lastCompletedGame = game;
+        var prevRank = this.getRankInfo(this.data.xp).current.tier;
+        var today = getTodayDayIndex();
+        var hadDoubleBefore = this.hasDailyDouble();
+
+        var earnedXp = 50;
+        var bonuses = [];
+
+        if (game === "wordguess") {
+          var efficiency = Math.max(0, (7 - meta.attempts) * 15);
+          earnedXp += efficiency;
+          if (!meta.hintUsed) {
+            earnedXp += 20;
+            bonuses.push("No Hint +20");
+          }
+          if (App.hardMode) {
+            earnedXp += 25;
+            bonuses.push("Hard Mode +25");
+          }
+          if (App.mode === "daily" && !Challenge.active) {
+            this.data.wgDailyWinDay = today;
+          }
+        } else {
+          var accuracy = Math.max(0, (4 - meta.mistakesMade) * 20);
+          earnedXp += accuracy;
+          if (!meta.hintUsed) {
+            earnedXp += 20;
+            bonuses.push("No Hint +20");
+          }
+          if (App.mode === "daily" && !Challenge.active) {
+            this.data.wlDailyWinDay = today;
+          }
+        }
+
+        if (Challenge.active) {
+          earnedXp += 30;
+          bonuses.push("Friend Challenge +30");
+        }
+
+        var gotDailyDoubleNow = false;
+        if (!hadDoubleBefore && this.hasDailyDouble()) {
+          earnedXp += 75;
+          bonuses.push("Daily Double +75");
+          gotDailyDoubleNow = true;
+        }
+
+        this.data.xp += earnedXp;
+        var picked = this.pickWisdomCard();
+        this.save();
+        this.updateHeaderStrip();
+
+        var newRankInfo = this.getRankInfo(this.data.xp);
+        var rankedUp = newRankInfo.current.tier > prevRank;
+
+        openWisdomModal({
+          game: game,
+          earnedXp: earnedXp,
+          bonuses: bonuses,
+          card: picked.card,
+          isNew: picked.isNew,
+          rankedUp: rankedUp,
+          newRankName: newRankInfo.current.name,
+          gotDailyDoubleNow: gotDailyDoubleNow,
+          headline: meta.headline || "Level Complete!"
+        });
+      }
+    };
+
+    /* ==========================================================================
+       4. CHALLENGE-A-FRIEND ENGINE (Zero-Backend Shareable URL + Short Code)
+       ========================================================================== */
+    var Challenge = {
+      active: null,
+      activeTab: "wg",
+
+      encodePayload: function(obj) {
+        var json = JSON.stringify(obj);
+        var utf8 = unescape(encodeURIComponent(json));
+        return btoa(utf8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      },
+
+      decodePayload: function(str) {
+        try {
+          var clean = String(str || "").trim();
+          var hashIdx = clean.indexOf("#challenge=");
+          if (hashIdx !== -1) {
+            clean = clean.slice(hashIdx + 11);
+          } else if (clean.indexOf("LEXI-") === 0) {
+            clean = clean.slice(5);
+          }
+          clean = clean.replace(/-/g, "+").replace(/_/g, "/");
+          while (clean.length % 4 !== 0) {
+            clean += "=";
+          }
+          var json = decodeURIComponent(escape(atob(clean)));
+          var parsed = JSON.parse(json);
+          if (!parsed || (parsed.t !== "wg" && parsed.t !== "wl")) return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      buildShareUrl: function(code) {
+        var base = window.location.href.split("#")[0];
+        return base + "#challenge=" + code;
+      },
+
+      startFromPayload: function(payload) {
+        if (!payload) {
+          showToast("Invalid challenge code");
+          return false;
+        }
+        var creator = String(payload.c || "A Friend").slice(0, 20);
+        if (payload.t === "wg") {
+          var word = String(payload.w || "").toUpperCase();
+          if (!/^[A-Z]{5}$/.test(word)) {
+            showToast("Challenge word must be 5 letters");
+            return false;
+          }
+          this.active = {
+            type: "wg",
+            creator: creator,
+            word: word,
+            hint: String(payload.h || "").slice(0, 60)
+          };
+          switchGame("wordguess");
+          WordGuess.loadPuzzle();
+        } else if (payload.t === "wl") {
+          var puzzleObj = null;
+          if (typeof payload.pid === "number" && WORDLINK_PUZZLES[payload.pid]) {
+            puzzleObj = WORDLINK_PUZZLES[payload.pid];
+          }
+          if (!puzzleObj) {
+            showToast("Invalid WordLink challenge");
+            return false;
+          }
+          this.active = { type: "wl", creator: creator, puzzle: puzzleObj };
+          switchGame("wordlink");
+          WordLink.loadPuzzle();
+        }
+        this.updateBanner();
+        closeModal("modal-challenge");
+        showToast("Challenge loaded from " + creator + "!");
+        return true;
+      },
+
+      exit: function() {
+        this.active = null;
+        try {
+          if (window.location.hash && window.location.hash.indexOf("#challenge=") === 0) {
+            history.replaceState(null, "", window.location.href.split("#")[0]);
+          }
+        } catch (e) {}
+        this.updateBanner();
+        WordGuess.loadPuzzle();
+        WordLink.loadPuzzle();
+        showToast("Returned to standard mode");
+      },
+
+      updateBanner: function() {
+        var banner = document.getElementById("challenge-banner");
+        var txt = document.getElementById("challenge-banner-text");
+        if (this.active) {
+          var modeLabel = this.active.type === "wg" ? "WordGuess" : "WordLink";
+          txt.textContent = modeLabel + " Challenge by " + this.active.creator;
+          banner.classList.add("visible");
+        } else {
+          banner.classList.remove("visible");
+        }
+        updateHeaderMeta();
+      },
+
+      checkUrlOnLoad: function() {
+        if (window.location.hash && window.location.hash.indexOf("#challenge=") === 0) {
+          var decoded = this.decodePayload(window.location.hash);
+          if (decoded) this.startFromPayload(decoded);
+        }
+      }
+    };
+
+    /* ==========================================================================
+       5. GLOBAL APP STATE
+       ========================================================================== */
+    var App = {
+      activeGame: "wordguess",
+      mode: "daily",
+      theme: Storage.get("theme", (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light"),
+      hardMode: Storage.get("hardMode", false)
+    };
+
+    /* ==========================================================================
+       6. GAME 1: WORDGUESS ENGINE
+       ========================================================================== */
+    var WordGuess = {
+      solution: "",
+      puzzleNum: 1,
+      guesses: [],
+      evaluations: [],
+      currentInput: "",
+      status: "playing",
+      animating: false,
+      hintUsed: false,
+      stats: Storage.get("wg_stats", { played: 0, won: 0, streak: 0, maxStreak: 0, dist: [0, 0, 0, 0, 0, 0] }),
+
+      init: function() {
+        this.buildBoardDOM();
+        this.buildKeyboardDOM();
+        this.loadPuzzle();
+      },
+
+      buildBoardDOM: function() {
+        var board = document.getElementById("wg-board");
+        board.innerHTML = "";
+        for (var r = 0; r < 6; r++) {
+          var row = document.createElement("div");
+          row.className = "wg-row";
+          row.id = "wg-row-" + r;
+          for (var c = 0; c < 5; c++) {
+            var tile = document.createElement("div");
+            tile.className = "wg-tile";
+            tile.id = "wg-tile-" + r + "-" + c;
+            row.appendChild(tile);
+          }
+          board.appendChild(row);
+        }
+      },
+
+      buildKeyboardDOM: function() {
+        var kb = document.getElementById("wg-keyboard");
+        kb.innerHTML = "";
+        var rows = [
+          ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+          ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+          ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "BACKSPACE"]
+        ];
+        var self = this;
+        rows.forEach(function(keys) {
+          var rowEl = document.createElement("div");
+          rowEl.className = "kb-row";
+          keys.forEach(function(k) {
+            var btn = document.createElement("button");
+            btn.className = "kb-key" + ((k === "ENTER" || k === "BACKSPACE") ? " wide" : "");
+            btn.dataset.key = k;
+            btn.textContent = (k === "BACKSPACE") ? ICONS.backspace : k;
+            btn.addEventListener("click", function() { self.handleKey(k); });
+            rowEl.appendChild(btn);
+          });
+          kb.appendChild(rowEl);
+        });
+      },
+
+      loadPuzzle: function() {
+        var dayIdx = getTodayDayIndex();
+        this.puzzleNum = dayIdx + 1;
+        this.guesses = [];
+        this.evaluations = [];
+        this.currentInput = "";
+        this.status = "playing";
+        this.animating = false;
+        this.hintUsed = false;
+
+        document.getElementById("wg-hint-banner").classList.remove("visible");
+        document.getElementById("wg-post-actions").classList.remove("visible");
+
+        if (Challenge.active && Challenge.active.type === "wg") {
+          this.solution = Challenge.active.word;
+          if (Challenge.active.hint) {
+            var banner = document.getElementById("wg-hint-banner");
+            banner.textContent = "Creator Clue: " + Challenge.active.hint;
+            banner.classList.add("visible");
+          }
+        } else if (App.mode === "daily") {
+          this.solution = WORDGUESS_WORDS[dayIdx % WORDGUESS_WORDS.length];
+          var saved = Storage.get("wg_daily_state", null);
+          if (saved && saved.dayIdx === dayIdx) {
+            this.guesses = saved.guesses || [];
+            this.evaluations = saved.evaluations || [];
+            this.status = saved.status || "playing";
+            this.hintUsed = !!saved.hintUsed;
+          }
+        } else {
+          this.solution = WORDGUESS_WORDS[Math.floor(Math.random() * WORDGUESS_WORDS.length)];
+        }
+
+        this.renderFullBoard();
+        this.updateUI();
+      },
+
+      saveDailyState: function() {
+        if (App.mode !== "daily" || Challenge.active) return;
+        Storage.set("wg_daily_state", {
+          dayIdx: getTodayDayIndex(),
+          guesses: this.guesses,
+          evaluations: this.evaluations,
+          status: this.status,
+          hintUsed: this.hintUsed
+        });
+      },
+
+      hasTripleRepeat: function(word) {
+        for (var i = 0; i < word.length - 2; i++) {
+          if (word[i] === word[i + 1] && word[i + 1] === word[i + 2]) return true;
+        }
+        return false;
+      },
+
+      isValidWord: function(word) {
+        if (word.length !== 5 || !/^[A-Z]{5}$/.test(word)) return false;
+        if (word === this.solution) return true;
+        if (WORDGUESS_WORDS.indexOf(word) !== -1) return true;
+        if (!/[AEIOUY]/.test(word)) return false;
+        if (this.hasTripleRepeat(word)) return false;
+        if (/^[AEIOU]{5}$/.test(word)) return false;
+        return true;
+      },
+
+      checkHardMode: function(guess) {
+        if (!App.hardMode || this.guesses.length === 0) return null;
+        var lastGuess = this.guesses[this.guesses.length - 1];
+        var lastEval = this.evaluations[this.evaluations.length - 1];
+        for (var i = 0; i < 5; i++) {
+          if (lastEval[i] === "correct" && guess[i] !== lastGuess[i]) {
+            return "Position " + (i + 1) + " must be " + lastGuess[i];
+          }
+        }
+        for (var j = 0; j < 5; j++) {
+          if (lastEval[j] === "present" && guess.indexOf(lastGuess[j]) === -1) {
+            return "Guess must contain " + lastGuess[j];
+          }
+        }
+        return null;
+      },
+
+      evaluateGuess: function(guess, solution) {
+        var result = ["absent", "absent", "absent", "absent", "absent"];
+        var counts = {};
+        var i;
+        for (i = 0; i < 5; i++) {
+          if (guess[i] === solution[i]) {
+            result[i] = "correct";
+          } else {
+            var ch = solution[i];
+            counts[ch] = (counts[ch] || 0) + 1;
+          }
+        }
+        for (i = 0; i < 5; i++) {
+          if (result[i] === "correct") continue;
+          var letter = guess[i];
+          if (counts[letter] > 0) {
+            result[i] = "present";
+            counts[letter]--;
+          }
+        }
+        return result;
+      },
+
+      handleKey: function(key) {
+        if (App.activeGame !== "wordguess" || this.status !== "playing" || this.animating) return;
+        if (key === "BACKSPACE") {
+          if (this.currentInput.length > 0) {
+            this.currentInput = this.currentInput.slice(0, -1);
+            Sound.tap();
+            this.renderCurrentRow();
+          }
+        } else if (key === "ENTER") {
+          this.submitGuess();
+        } else if (/^[A-Z]$/.test(key) && this.currentInput.length < 5) {
+          this.currentInput += key;
+          Sound.tap();
+          this.renderCurrentRow();
+        }
+      },
+
+      shakeRow: function(rowIdx) {
+        var row = document.getElementById("wg-row-" + rowIdx);
+        row.classList.remove("shake");
+        void row.offsetWidth;
+        row.classList.add("shake");
+      },
+
+      submitGuess: function() {
+        var rowIdx = this.guesses.length;
+        if (this.currentInput.length < 5) {
+          Sound.error();
+          this.shakeRow(rowIdx);
+          showToast("Not enough letters");
+          return;
+        }
+        if (!this.isValidWord(this.currentInput)) {
+          Sound.error();
+          this.shakeRow(rowIdx);
+          showToast("Not a valid word");
+          return;
+        }
+        var hardErr = this.checkHardMode(this.currentInput);
+        if (hardErr) {
+          Sound.error();
+          this.shakeRow(rowIdx);
+          showToast("Hard Mode: " + hardErr);
+          return;
+        }
+
+        var guess = this.currentInput;
+        var ev = this.evaluateGuess(guess, this.solution);
+        this.guesses.push(guess);
+        this.evaluations.push(ev);
+        this.currentInput = "";
+        this.animating = true;
+
+        var self = this;
+        for (var c = 0; c < 5; c++) {
+          (function(col) {
+            var tile = document.getElementById("wg-tile-" + rowIdx + "-" + col);
+            setTimeout(function() {
+              Sound.flip(col);
+              tile.classList.add("flip");
+              setTimeout(function() {
+                tile.classList.add(ev[col]);
+              }, 220);
+            }, col * 210);
+          })(c);
+        }
+
+        setTimeout(function() {
+          self.animating = false;
+          self.updateKeyboardColors();
+
+          if (guess === self.solution) {
+            self.status = "won";
+            Sound.win();
+            for (var k = 0; k < 5; k++) {
+              (function(col) {
+                var tile = document.getElementById("wg-tile-" + rowIdx + "-" + col);
+                setTimeout(function() {
+                  tile.classList.add("win-bounce");
+                }, col * 90);
+              })(k);
+            }
+            var praises = ["Genius!", "Magnificent!", "Impressive!", "Splendid!", "Great!", "Phew!"];
+            var headline = praises[rowIdx] || "Level Complete!";
+            showToast(headline, 2200);
+            self.recordStats(true, rowIdx + 1);
+            self.saveDailyState();
+            self.updateUI();
+            setTimeout(function() {
+              Progression.onLevelComplete("wordguess", {
+                attempts: rowIdx + 1,
+                hintUsed: self.hintUsed,
+                headline: headline
+              });
+            }, 950);
+          } else if (self.guesses.length === 6) {
+            self.status = "lost";
+            Sound.error();
+            showToast("The word was " + self.solution, 3200);
+            self.recordStats(false, 0);
+            self.saveDailyState();
+            self.updateUI();
+            setTimeout(function() { openStatsModal(); }, 1400);
+          } else {
+            self.saveDailyState();
+          }
+        }, 5 * 210 + 280);
+      },
+
+      renderCurrentRow: function() {
+        var r = this.guesses.length;
+        if (r >= 6) return;
+        for (var c = 0; c < 5; c++) {
+          var tile = document.getElementById("wg-tile-" + r + "-" + c);
+          var ch = this.currentInput[c] || "";
+          tile.textContent = ch;
+          tile.classList.toggle("filled", !!ch);
+        }
+      },
+
+      renderFullBoard: function() {
+        for (var r = 0; r < 6; r++) {
+          for (var c = 0; c < 5; c++) {
+            var tile = document.getElementById("wg-tile-" + r + "-" + c);
+            tile.className = "wg-tile";
+            if (r < this.guesses.length) {
+              tile.textContent = this.guesses[r][c];
+              tile.classList.add(this.evaluations[r][c]);
+            } else {
+              tile.textContent = "";
+            }
+          }
+        }
+        this.updateKeyboardColors();
+      },
+
+      updateKeyboardColors: function() {
+        var priority = { absent: 1, present: 2, correct: 3 };
+        var best = {};
+        for (var r = 0; r < this.guesses.length; r++) {
+          for (var c = 0; c < 5; c++) {
+            var ch = this.guesses[r][c];
+            var st = this.evaluations[r][c];
+            if (!best[ch] || priority[st] > priority[best[ch]]) {
+              best[ch] = st;
+            }
+          }
+        }
+        document.querySelectorAll("#wg-keyboard .kb-key").forEach(function(btn) {
+          var k = btn.dataset.key;
+          btn.classList.remove("correct", "present", "absent");
+          if (best[k]) btn.classList.add(best[k]);
+        });
+      },
+
+      useHint: function() {
+        if (this.status !== "playing") {
+          showToast("Game is already finished");
+          return;
+        }
+        if (this.hintUsed) {
+          showToast("Hint already used for this word");
+          return;
+        }
+        var foundPositions = {};
+        for (var r = 0; r < this.evaluations.length; r++) {
+          for (var c = 0; c < 5; c++) {
+            if (this.evaluations[r][c] === "correct") foundPositions[c] = true;
+          }
+        }
+        var candidates = [];
+        for (var i = 0; i < 5; i++) {
+          if (!foundPositions[i]) candidates.push(i);
+        }
+        var pos = candidates.length > 0
+          ? candidates[Math.floor(Math.random() * candidates.length)]
+          : 0;
+
+        this.hintUsed = true;
+        this.saveDailyState();
+        Sound.success();
+        var banner = document.getElementById("wg-hint-banner");
+        banner.textContent = "Hint: Letter #" + (pos + 1) + " is '" + this.solution[pos] + "'";
+        banner.classList.add("visible");
+        updateHeaderMeta();
+      },
+
+      recordStats: function(won, tries) {
+        this.stats.played++;
+        if (won) {
+          this.stats.won++;
+          this.stats.streak++;
+          if (this.stats.streak > this.stats.maxStreak) this.stats.maxStreak = this.stats.streak;
+          if (tries >= 1 && tries <= 6) this.stats.dist[tries - 1]++;
+        } else {
+          this.stats.streak = 0;
+        }
+        Storage.set("wg_stats", this.stats);
+      },
+
+      updateUI: function() {
+        var post = document.getElementById("wg-post-actions");
+        var nextBtn = document.getElementById("wg-btn-next");
+        if (this.status !== "playing") {
+          post.classList.add("visible");
+          nextBtn.style.display = (App.mode === "unlimited" && !Challenge.active) ? "inline-block" : "none";
+        } else {
+          post.classList.remove("visible");
+        }
+        updateHeaderMeta();
+      },
+
+      getShareText: function() {
+        var label = (Challenge.active && Challenge.active.type === "wg")
+          ? ("LexiDaily Friend Challenge by " + Challenge.active.creator)
+          : (App.mode === "daily" ? ("LexiDaily WordGuess #" + this.puzzleNum) : "LexiDaily WordGuess (Unlimited)");
+        var score = this.status === "won" ? (this.guesses.length + "/6") : "X/6";
+        var hard = App.hardMode ? "*" : "";
+        var map = { correct: ICONS.green, present: ICONS.yellow, absent: ICONS.white };
+        var grid = this.evaluations.map(function(row) {
+          return row.map(function(v) { return map[v]; }).join("");
+        }).join(NL);
+        return label + " " + score + hard + NL + NL + grid;
+      }
+    };
+
+    /* ==========================================================================
+       7. GAME 2: WORDLINK ENGINE
+       ========================================================================== */
+    var WordLink = {
+      puzzleIndex: 0,
+      puzzle: null,
+      tiles: [],
+      solvedGroups: [],
+      selected: [],
+      mistakesLeft: 4,
+      guessHistory: [],
+      triedCombos: [],
+      status: "playing",
+      hintUsed: false,
+      hintedWords: [],
+      stats: Storage.get("wl_stats", { played: 0, won: 0, streak: 0, maxStreak: 0, mistakesDist: [0, 0, 0, 0] }),
+
+      init: function() {
+        var self = this;
+        var sel = document.getElementById("wl-archive-select");
+        sel.innerHTML = "";
+        WORDLINK_PUZZLES.forEach(function(p, idx) {
+          var opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = "#" + p.id + " - " + p.title;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", function() {
+          self.puzzleIndex = Number(sel.value);
+          self.startFreshPuzzle(self.puzzleIndex);
+          updateHeaderMeta();
+        });
+
+        document.getElementById("wl-btn-shuffle").addEventListener("click", function() {
+          self.shuffleTiles();
+          Sound.tap();
+          self.renderGrid();
+        });
+        document.getElementById("wl-btn-deselect").addEventListener("click", function() {
+          self.selected = [];
+          Sound.tap();
+          self.renderGrid();
+          self.updateControls();
+        });
+        document.getElementById("wl-btn-submit").addEventListener("click", function() {
+          self.submit();
+        });
+        document.getElementById("wl-btn-share-inline").addEventListener("click", function() {
+          copyTextToClipboard(self.getShareText());
+        });
+        document.getElementById("wl-btn-next-inline").addEventListener("click", function() {
+          self.puzzleIndex = (self.puzzleIndex + 1) % WORDLINK_PUZZLES.length;
+          document.getElementById("wl-archive-select").value = String(self.puzzleIndex);
+          self.startFreshPuzzle(self.puzzleIndex);
+          updateHeaderMeta();
+        });
+
+        this.loadPuzzle();
+      },
+
+      loadPuzzle: function() {
+        var dayIdx = getTodayDayIndex();
+        var archiveBar = document.getElementById("wl-archive-bar");
+
+        if (Challenge.active && Challenge.active.type === "wl") {
+          archiveBar.classList.remove("visible");
+          this.startCustomPuzzle(Challenge.active.puzzle);
+          return;
+        }
+
+        if (App.mode === "daily") {
+          archiveBar.classList.remove("visible");
+          this.puzzleIndex = dayIdx % WORDLINK_PUZZLES.length;
+          var saved = Storage.get("wl_daily_state", null);
+          if (saved && saved.dayIdx === dayIdx) {
+            this.puzzle = WORDLINK_PUZZLES[this.puzzleIndex];
+            this.solvedGroups = saved.solvedGroups || [];
+            this.mistakesLeft = typeof saved.mistakesLeft === "number" ? saved.mistakesLeft : 4;
+            this.guessHistory = saved.guessHistory || [];
+            this.triedCombos = saved.triedCombos || [];
+            this.status = saved.status || "playing";
+            this.hintUsed = !!saved.hintUsed;
+            this.selected = [];
+            this.hintedWords = [];
+
+            var solvedDiffs = this.solvedGroups.map(function(g) { return g.diff; });
+            var remaining = [];
+            this.puzzle.groups.forEach(function(g) {
+              if (solvedDiffs.indexOf(g.diff) === -1) {
+                g.words.forEach(function(w) {
+                  remaining.push({ word: w, diff: g.diff });
+                });
+              }
+            });
+            this.tiles = remaining;
+            this.shuffleTiles();
+            this.renderAll();
+            return;
+          }
+        } else {
+          archiveBar.classList.add("visible");
+          document.getElementById("wl-archive-select").value = String(this.puzzleIndex);
+        }
+
+        this.startFreshPuzzle(this.puzzleIndex);
+      },
+
+      startCustomPuzzle: function(puzzleObj) {
+        this.puzzle = puzzleObj;
+        this.solvedGroups = [];
+        this.selected = [];
+        this.mistakesLeft = 4;
+        this.guessHistory = [];
+        this.triedCombos = [];
+        this.status = "playing";
+        this.hintUsed = false;
+        this.hintedWords = [];
+        var allTiles = [];
+        this.puzzle.groups.forEach(function(g) {
+          g.words.forEach(function(w) {
+            allTiles.push({ word: w, diff: g.diff });
+          });
+        });
+        this.tiles = allTiles;
+        this.shuffleTiles();
+        this.renderAll();
+      },
+
+      startFreshPuzzle: function(idx) {
+        this.startCustomPuzzle(WORDLINK_PUZZLES[idx]);
+      },
+
+      saveDailyState: function() {
+        if (App.mode !== "daily" || Challenge.active) return;
+        Storage.set("wl_daily_state", {
+          dayIdx: getTodayDayIndex(),
+          solvedGroups: this.solvedGroups,
+          mistakesLeft: this.mistakesLeft,
+          guessHistory: this.guessHistory,
+          triedCombos: this.triedCombos,
+          status: this.status,
+          hintUsed: this.hintUsed
+        });
+      },
+
+      shuffleTiles: function() {
+        for (var i = this.tiles.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = this.tiles[i];
+          this.tiles[i] = this.tiles[j];
+          this.tiles[j] = temp;
+        }
+      },
+
+      toggleSelect: function(word) {
+        if (this.status !== "playing") return;
+        var idx = this.selected.indexOf(word);
+        if (idx !== -1) {
+          this.selected.splice(idx, 1);
+          Sound.tap();
+        } else {
+          if (this.selected.length >= 4) {
+            showToast("Deselect a word first");
+            return;
+          }
+          this.selected.push(word);
+          Sound.select();
+        }
+        this.renderGrid();
+        this.updateControls();
+      },
+
+      submit: function() {
+        if (this.status !== "playing" || this.selected.length !== 4) return;
+        var self = this;
+
+        var comboKey = this.selected.slice().sort().join("|");
+        if (this.triedCombos.indexOf(comboKey) !== -1) {
+          showToast("Already guessed!");
+          Sound.error();
+          return;
+        }
+        this.triedCombos.push(comboKey);
+
+        var selectedDiffs = this.selected.map(function(w) {
+          var found = self.tiles.find(function(t) { return t.word === w; });
+          return found ? found.diff : 0;
+        });
+        this.guessHistory.push(selectedDiffs);
+
+        var diffCounts = {};
+        selectedDiffs.forEach(function(d) {
+          diffCounts[d] = (diffCounts[d] || 0) + 1;
+        });
+
+        var matchedDiff = -1;
+        var isOneAway = false;
+        Object.keys(diffCounts).forEach(function(key) {
+          if (diffCounts[key] === 4) matchedDiff = Number(key);
+          if (diffCounts[key] === 3) isOneAway = true;
+        });
+
+        if (matchedDiff !== -1) {
+          var group = this.puzzle.groups.find(function(g) { return g.diff === matchedDiff; });
+          this.solvedGroups.push(group);
+          this.tiles = this.tiles.filter(function(t) { return t.diff !== matchedDiff; });
+          this.selected = [];
+          this.hintedWords = [];
+          Sound.success();
+
+          if (this.solvedGroups.length === 4) {
+            this.status = "won";
+            Sound.win();
+            var mistakesMade = 4 - this.mistakesLeft;
+            this.recordStats(true, mistakesMade);
+            var headline = mistakesMade === 0 ? "Flawless Victory!" : "Puzzle Mastered!";
+            showToast(headline, 2200);
+            setTimeout(function() {
+              Progression.onLevelComplete("wordlink", {
+                mistakesMade: mistakesMade,
+                hintUsed: self.hintUsed,
+                headline: headline
+              });
+            }, 850);
+          }
+          this.saveDailyState();
+          this.renderAll();
+        } else {
+          this.mistakesLeft--;
+          Sound.error();
+
+          document.querySelectorAll("#wl-grid .wl-tile.selected").forEach(function(el) {
+            el.classList.remove("shake");
+            void el.offsetWidth;
+            el.classList.add("shake");
+          });
+
+          if (this.mistakesLeft <= 0) {
+            this.status = "lost";
+            this.selected = [];
+            this.hintedWords = [];
+            this.recordStats(false, 4);
+            showToast("Next time! Revealing answers...", 2600);
+            var solvedDiffs = this.solvedGroups.map(function(g) { return g.diff; });
+            this.puzzle.groups.forEach(function(g) {
+              if (solvedDiffs.indexOf(g.diff) === -1) {
+                self.solvedGroups.push(g);
+              }
+            });
+            this.tiles = [];
+            this.saveDailyState();
+            this.renderAll();
+            setTimeout(function() { openStatsModal(); }, 1500);
+          } else {
+            showToast(isOneAway ? "One away..." : "Not a match");
+            this.saveDailyState();
+            this.renderMistakes();
+          }
+        }
+      },
+
+      useHint: function() {
+        if (this.status !== "playing") {
+          showToast("Puzzle is already finished");
+          return;
+        }
+        if (this.hintUsed) {
+          showToast("Hint already used for this puzzle");
+          return;
+        }
+        var solvedDiffs = this.solvedGroups.map(function(g) { return g.diff; });
+        var unsolved = this.puzzle.groups.filter(function(g) {
+          return solvedDiffs.indexOf(g.diff) === -1;
+        });
+        if (unsolved.length === 0) return;
+
+        var target = unsolved[0];
+        this.hintedWords = [target.words[0], target.words[1]];
+        this.hintUsed = true;
+        this.saveDailyState();
+        Sound.success();
+        showToast("Hint: Highlighted 2 linked words!", 2200);
+        this.renderGrid();
+        updateHeaderMeta();
+      },
+
+      recordStats: function(won, mistakesMade) {
+        this.stats.played++;
+        if (won) {
+          this.stats.won++;
+          this.stats.streak++;
+          if (this.stats.streak > this.stats.maxStreak) this.stats.maxStreak = this.stats.streak;
+          if (mistakesMade >= 0 && mistakesMade <= 3) this.stats.mistakesDist[mistakesMade]++;
+        } else {
+          this.stats.streak = 0;
+        }
+        Storage.set("wl_stats", this.stats);
+      },
+
+      renderAll: function() {
+        this.renderSolved();
+        this.renderGrid();
+        this.renderMistakes();
+        this.updateControls();
+        updateHeaderMeta();
+      },
+
+      renderSolved: function() {
+        var list = document.getElementById("wl-solved-list");
+        list.innerHTML = "";
+        this.solvedGroups.forEach(function(g) {
+          var div = document.createElement("div");
+          div.className = "wl-banner diff-" + g.diff;
+          div.innerHTML =
+            '<div class="wl-banner-cat">' + g.category + '</div>' +
+            '<div class="wl-banner-words">' + g.words.join(", ") + '</div>';
+          list.appendChild(div);
+        });
+      },
+
+      renderGrid: function() {
+        var self = this;
+        var grid = document.getElementById("wl-grid");
+        grid.innerHTML = "";
+        this.tiles.forEach(function(t) {
+          var btn = document.createElement("button");
+          btn.className = "wl-tile";
+          if (self.selected.indexOf(t.word) !== -1) btn.classList.add("selected");
+          if (self.hintedWords.indexOf(t.word) !== -1) btn.classList.add("hinted");
+          btn.textContent = t.word;
+          btn.addEventListener("click", function() { self.toggleSelect(t.word); });
+          grid.appendChild(btn);
+        });
+      },
+
+      renderMistakes: function() {
+        var dots = document.getElementById("wl-dots");
+        dots.innerHTML = "";
+        for (var i = 0; i < 4; i++) {
+          var dot = document.createElement("span");
+          dot.className = "wl-dot" + (i >= this.mistakesLeft ? " lost" : "");
+          dots.appendChild(dot);
+        }
+      },
+
+      updateControls: function() {
+        var controls = document.getElementById("wl-controls");
+        var mistakesRow = document.getElementById("wl-mistakes-row");
+        var post = document.getElementById("wl-post-actions");
+        var nextBtn = document.getElementById("wl-btn-next-inline");
+
+        if (this.status === "playing") {
+          controls.style.display = "flex";
+          mistakesRow.style.display = "flex";
+          post.classList.remove("visible");
+          document.getElementById("wl-btn-deselect").disabled = (this.selected.length === 0);
+          document.getElementById("wl-btn-submit").disabled = (this.selected.length !== 4);
+        } else {
+          controls.style.display = "none";
+          mistakesRow.style.display = "none";
+          post.classList.add("visible");
+          nextBtn.style.display = (App.mode === "unlimited" && !Challenge.active) ? "inline-block" : "none";
+        }
+      },
+
+      getShareText: function() {
+        var label = (Challenge.active && Challenge.active.type === "wl")
+          ? ("LexiDaily WordLink Challenge by " + Challenge.active.creator)
+          : (App.mode === "daily"
+            ? ("LexiDaily WordLink #" + (getTodayDayIndex() + 1))
+            : ("LexiDaily WordLink (Puzzle #" + this.puzzle.id + ")"));
+        var emojis = [ICONS.yellow, ICONS.green, ICONS.blue, ICONS.purple];
+        var grid = this.guessHistory.map(function(row) {
+          return row.map(function(d) { return emojis[d]; }).join("");
+        }).join(NL);
+        return label + NL + NL + grid;
+      }
+    };
+
+    /* ==========================================================================
+       8. NAVIGATION, MODALS & GLOBAL CONTROLS
+       ========================================================================== */
+    function switchGame(game) {
+      App.activeGame = game;
+      document.getElementById("tab-wordguess").classList.toggle("active", game === "wordguess");
+      document.getElementById("tab-wordlink").classList.toggle("active", game === "wordlink");
+      document.getElementById("section-wordguess").classList.toggle("active", game === "wordguess");
+      document.getElementById("section-wordlink").classList.toggle("active", game === "wordlink");
+      updateHeaderMeta();
+    }
+
+    function setMode(mode) {
+      if (Challenge.active) {
+        Challenge.exit();
+      }
+      App.mode = mode;
+      document.getElementById("mode-daily").classList.toggle("active", mode === "daily");
+      document.getElementById("mode-unlimited").classList.toggle("active", mode === "unlimited");
+      WordGuess.loadPuzzle();
+      WordLink.loadPuzzle();
+      updateHeaderMeta();
+    }
+
+    function updateHeaderMeta() {
+      var label = document.getElementById("puzzle-label");
+      var hardBadge = document.getElementById("hard-mode-badge");
+      var hintBtn = document.getElementById("btn-hint");
+
+      if (App.activeGame === "wordguess") {
+        label.textContent = (Challenge.active && Challenge.active.type === "wg")
+          ? "Friend Challenge"
+          : (App.mode === "daily" ? ("Daily #" + (getTodayDayIndex() + 1)) : "Unlimited Mode");
+        hardBadge.classList.toggle("visible", App.hardMode);
+        hintBtn.classList.toggle("used", WordGuess.hintUsed || WordGuess.status !== "playing");
+      } else {
+        label.textContent = (Challenge.active && Challenge.active.type === "wl")
+          ? "Friend Challenge"
+          : (App.mode === "daily"
+            ? ("Daily #" + (getTodayDayIndex() + 1))
+            : ("Archive #" + (WordLink.puzzle ? WordLink.puzzle.id : 1)));
+        hardBadge.classList.remove("visible");
+        hintBtn.classList.toggle("used", WordLink.hintUsed || WordLink.status !== "playing");
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", App.theme);
+      document.getElementById("icon-moon").style.display = App.theme === "dark" ? "none" : "block";
+      document.getElementById("icon-sun").style.display = App.theme === "dark" ? "block" : "none";
+      Storage.set("theme", App.theme);
+    }
+
+    function applySoundIcon() {
+      document.getElementById("icon-sound-on").style.display = Sound.enabled ? "block" : "none";
+      document.getElementById("icon-sound-off").style.display = Sound.enabled ? "none" : "block";
+      Storage.set("sound", Sound.enabled);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openWisdomModal(payload) {
+      var hero = document.getElementById("wisdom-hero");
+      hero.className = "wisdom-hero" + (payload.card.rarity !== "common" ? (" rarity-" + payload.card.rarity) : "");
+
+      hero.querySelectorAll(".confetti-dot").forEach(function(el) { el.remove(); });
+      var colors = ["#f9df6d", "#ffffff", "#a0c35a", "#b0c4ef", "#f472b6"];
+      for (var i = 0; i < 18; i++) {
+        var dot = document.createElement("span");
+        dot.className = "confetti-dot";
+        dot.style.left = (5 + Math.random() * 90) + "%";
+        dot.style.top = (Math.random() * 20) + "px";
+        dot.style.background = colors[i % colors.length];
+        dot.style.animationDelay = (Math.random() * 0.35) + "s";
+        hero.appendChild(dot);
+      }
+
+      var rarityLabel = payload.card.rarity.toUpperCase() + " CARD #" + payload.card.id;
+      document.getElementById("wisdom-rarity-tag").textContent = rarityLabel;
+      document.getElementById("wisdom-congrats-title").textContent = payload.headline;
+      document.getElementById("wisdom-subtitle").textContent = payload.isNew
+        ? ("New Wisdom Card added to your Vault (" + Progression.data.unlockedIds.length + "/" + WISDOM_CARDS.length + ")")
+        : "Wisdom Card Revisited (Collection Complete!)";
+
+      var xpRow = document.getElementById("wisdom-xp-row");
+      var chips = ['<span class="xp-chip">+' + payload.earnedXp + ' XP</span>'];
+      if (payload.rankedUp) {
+        chips.push('<span class="xp-chip">Rank Up: ' + payload.newRankName + '</span>');
+      }
+      if (payload.gotDailyDoubleNow) {
+        chips.push('<span class="xp-chip">Daily Double Crown Unlocked!</span>');
+      }
+      payload.bonuses.slice(0, 2).forEach(function(b) {
+        chips.push('<span class="xp-chip">' + b + '</span>');
+      });
+      xpRow.innerHTML = chips.join("");
+
+      document.getElementById("wisdom-fact-text").textContent = payload.card.fact;
+      document.getElementById("wisdom-quote-text").textContent = '"' + payload.card.quote + '"';
+      document.getElementById("wisdom-author").textContent = "- " + payload.card.author;
+      document.getElementById("wisdom-author-role").textContent = payload.card.role;
+
+      var contBtn = document.getElementById("wisdom-btn-continue");
+      if (payload.game === "wordguess" && App.mode === "unlimited" && !Challenge.active) {
+        contBtn.textContent = "Next Word";
+      } else if (payload.game === "wordlink" && App.mode === "unlimited" && !Challenge.active) {
+        contBtn.textContent = "Next Puzzle";
+      } else {
+        contBtn.textContent = "View Stats";
+      }
+
+      openModal("modal-wisdom");
+    }
+
+    function renderVaultBody() {
+      var body = document.getElementById("vault-body");
+      var unlockedIds = Progression.data.unlockedIds;
+      var count = unlockedIds.length;
+      var total = WISDOM_CARDS.length;
+      var pct = Math.round((count / total) * 100);
+
+      var filtered = WISDOM_CARDS.filter(function(c) {
+        var has = unlockedIds.indexOf(c.id) !== -1;
+        if (Progression.vaultFilter === "unlocked") return has;
+        if (Progression.vaultFilter === "locked") return !has;
+        return true;
+      });
+
+      var itemsHtml = filtered.length === 0
+        ? '<p style="text-align:center;padding:18px 0;">No cards in this filter yet. Complete levels to unlock more Wisdom Cards!</p>'
+        : filtered.map(function(c) {
+            var isUnlocked = unlockedIds.indexOf(c.id) !== -1;
+            if (!isUnlocked) {
+              return '<div class="vault-item locked">' +
+                '<div class="vault-item-head">' +
+                  '<strong style="font-size:13px;">Wisdom Card #' + c.id + '</strong>' +
+                  '<span class="vault-rarity ' + c.rarity + '">' + c.rarity + '</span>' +
+                '</div>' +
+                '<p style="margin:0;font-size:12px;">Solve a WordGuess or WordLink puzzle to unlock this hidden fact and quote.</p>' +
+              '</div>';
+            }
+            return '<div class="vault-item">' +
+              '<div class="vault-item-head">' +
+                '<strong style="font-size:13px;">Card #' + c.id + ' - ' + c.author + '</strong>' +
+                '<span class="vault-rarity ' + c.rarity + '">' + c.rarity + '</span>' +
+              '</div>' +
+              '<p style="margin:0 0 8px;font-size:13px;color:var(--text);"><strong>Fact:</strong> ' + c.fact + '</p>' +
+              '<p style="margin:0;font-size:13px;font-style:italic;color:var(--text);">"' + c.quote + '"</p>' +
+              '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;font-weight:600;">- ' + c.author + ' (' + c.role + ')</div>' +
+            '</div>';
+          }).join("");
+
+      body.innerHTML =
+        '<div class="vault-progress-row">' +
+          '<span>Collection Progress</span>' +
+          '<span>' + count + ' / ' + total + ' (' + pct + '%)</span>' +
+        '</div>' +
+        '<div class="xp-bar-wrap" style="max-width:100%;height:9px;margin-bottom:14px;">' +
+          '<div class="xp-bar-fill" style="width:' + pct + '%;"></div>' +
+        '</div>' +
+        '<div class="vault-filters">' +
+          '<button class="vault-filter-btn ' + (Progression.vaultFilter === "all" ? "active" : "") + '" data-vfilter="all">All (' + total + ')</button>' +
+          '<button class="vault-filter-btn ' + (Progression.vaultFilter === "unlocked" ? "active" : "") + '" data-vfilter="unlocked">Unlocked (' + count + ')</button>' +
+          '<button class="vault-filter-btn ' + (Progression.vaultFilter === "locked" ? "active" : "") + '" data-vfilter="locked">Locked (' + (total - count) + ')</button>' +
+        '</div>' +
+        '<div class="vault-list">' + itemsHtml + '</div>';
+
+      body.querySelectorAll("[data-vfilter]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          Progression.vaultFilter = btn.dataset.vfilter;
+          renderVaultBody();
+        });
+      });
+    }
+
+    function openVaultModal() {
+      renderVaultBody();
+      openModal("modal-vault");
+    }
+
+    function renderChallengeModal() {
+      var body = document.getElementById("challenge-body");
+      var tab = Challenge.activeTab;
+
+      var wgFormHtml =
+        '<div class="field-group">' +
+          '<label class="field-label" for="ch-name">Your Name (optional)</label>' +
+          '<input class="text-input" id="ch-name" maxlength="20" placeholder="e.g. Alex" />' +
+        '</div>' +
+        '<div class="field-group">' +
+          '<label class="field-label" for="ch-word">Secret 5-Letter Word</label>' +
+          '<input class="text-input" id="ch-word" maxlength="5" placeholder="e.g. BRAIN" style="text-transform:uppercase;letter-spacing:2px;" />' +
+        '</div>' +
+        '<div class="field-group">' +
+          '<label class="field-label" for="ch-hint">Optional Clue (shown at top)</label>' +
+          '<input class="text-input" id="ch-hint" maxlength="60" placeholder="e.g. Used to solve puzzles!" />' +
+        '</div>' +
+        '<button class="btn btn-primary" id="btn-gen-wg" style="width:100%;">Create WordGuess Challenge</button>';
+
+      var puzzleOptions = WORDLINK_PUZZLES.map(function(p, idx) {
+        return '<option value="' + idx + '">#' + p.id + ' - ' + p.title + '</option>';
+      }).join("");
+
+      var wlFormHtml =
+        '<div class="field-group">' +
+          '<label class="field-label" for="ch-wl-name">Your Name (optional)</label>' +
+          '<input class="text-input" id="ch-wl-name" maxlength="20" placeholder="e.g. Alex" />' +
+        '</div>' +
+        '<div class="field-group">' +
+          '<label class="field-label" for="ch-wl-pick">Select a WordLink Puzzle to Send</label>' +
+          '<select class="wl-archive-select" id="ch-wl-pick" style="width:100%;padding:9px 10px;">' + puzzleOptions + '</select>' +
+        '</div>' +
+        '<button class="btn btn-primary" id="btn-gen-wl" style="width:100%;">Create WordLink Challenge</button>';
+
+      var loadFormHtml =
+        '<div class="field-group">' +
+          '<label class="field-label" for="ch-code-input">Paste a Challenge Link or Code</label>' +
+          '<input class="text-input" id="ch-code-input" placeholder="Paste LEXI-... code or full link here" />' +
+        '</div>' +
+        '<button class="btn btn-green" id="btn-load-challenge" style="width:100%;">Play Friend Challenge</button>';
+
+      body.innerHTML =
+        '<p>Create a custom puzzle link or code and send it to friends - no account or server needed!</p>' +
+        '<div class="form-tabs">' +
+          '<button class="form-tab ' + (tab === "wg" ? "active" : "") + '" data-ctab="wg">WordGuess</button>' +
+          '<button class="form-tab ' + (tab === "wl" ? "active" : "") + '" data-ctab="wl">WordLink</button>' +
+          '<button class="form-tab ' + (tab === "play" ? "active" : "") + '" data-ctab="play">Enter Code</button>' +
+        '</div>' +
+        (tab === "wg" ? wgFormHtml : (tab === "wl" ? wlFormHtml : loadFormHtml)) +
+        '<div class="challenge-output" id="ch-output">' +
+          '<strong style="font-size:12px;">Challenge Ready! Share Link or Code:</strong>' +
+          '<div class="code-preview" id="ch-code-preview"></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button class="btn btn-green" id="btn-copy-ch-link" style="flex:1;padding:9px 12px;font-size:12px;">Copy Invite &amp; Link</button>' +
+            '<button class="btn btn-outline" id="btn-copy-ch-code" style="flex:1;padding:9px 12px;font-size:12px;">Copy Short Code</button>' +
+          '</div>' +
+        '</div>';
+
+      body.querySelectorAll("[data-ctab]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          Challenge.activeTab = btn.dataset.ctab;
+          renderChallengeModal();
+        });
+      });
+
+      function showOutput(code, inviteText) {
+        var out = document.getElementById("ch-output");
+        var shortCode = "LEXI-" + code;
+        var fullUrl = Challenge.buildShareUrl(code);
+        document.getElementById("ch-code-preview").textContent = shortCode;
+        out.classList.add("visible");
+        document.getElementById("btn-copy-ch-link").onclick = function() {
+          copyTextToClipboard(inviteText + NL + fullUrl + NL + "Code: " + shortCode);
+        };
+        document.getElementById("btn-copy-ch-code").onclick = function() {
+          copyTextToClipboard(shortCode);
+        };
+      }
+
+      var genWg = document.getElementById("btn-gen-wg");
+      if (genWg) {
+        genWg.addEventListener("click", function() {
+          var name = (document.getElementById("ch-name").value || "A Friend").trim();
+          var word = (document.getElementById("ch-word").value || "").trim().toUpperCase();
+          var hint = (document.getElementById("ch-hint").value || "").trim();
+          if (!/^[A-Z]{5}$/.test(word)) {
+            showToast("Please enter a valid 5-letter English word");
+            Sound.error();
+            return;
+          }
+          var code = Challenge.encodePayload({ t: "wg", c: name, w: word, h: hint });
+          Sound.success();
+          showOutput(code, name + " challenged you to solve their 5-letter WordGuess puzzle on LexiDaily!");
+        });
+      }
+
+      var genWl = document.getElementById("btn-gen-wl");
+      if (genWl) {
+        genWl.addEventListener("click", function() {
+          var name = (document.getElementById("ch-wl-name").value || "A Friend").trim();
+          var pid = Number(document.getElementById("ch-wl-pick").value || 0);
+          var code = Challenge.encodePayload({ t: "wl", c: name, pid: pid });
+          Sound.success();
+          showOutput(code, name + " challenged you to solve WordLink Puzzle #" + WORDLINK_PUZZLES[pid].id + " on LexiDaily!");
+        });
+      }
+
+      var loadBtn = document.getElementById("btn-load-challenge");
+      if (loadBtn) {
+        loadBtn.addEventListener("click", function() {
+          var raw = document.getElementById("ch-code-input").value || "";
+          var decoded = Challenge.decodePayload(raw);
+          Challenge.startFromPayload(decoded);
+        });
+      }
+    }
+
+    function openChallengeModal() {
+      renderChallengeModal();
+      openModal("modal-challenge");
+    }
+
+    function openHelpModal() {
+      var body = document.getElementById("help-body");
+      if (App.activeGame === "wordguess") {
+        body.innerHTML =
+          '<p>Guess the hidden <strong>5-letter word</strong> in 6 tries. After each guess, tile colors reveal how close you are:</p>' +
+          '<div class="example-row">' +
+            '<div class="example-tile correct">W</div><div class="example-tile">O</div><div class="example-tile">R</div><div class="example-tile">D</div><div class="example-tile">Y</div>' +
+          '</div>' +
+          '<p><strong>W</strong> is in the word and in the correct spot.</p>' +
+          '<div class="example-row">' +
+            '<div class="example-tile">L</div><div class="example-tile present">I</div><div class="example-tile">G</div><div class="example-tile">H</div><div class="example-tile">T</div>' +
+          '</div>' +
+          '<p><strong>I</strong> is in the word but in the wrong spot.</p>' +
+          '<div class="example-row">' +
+            '<div class="example-tile">R</div><div class="example-tile">O</div><div class="example-tile">G</div><div class="example-tile absent">U</div><div class="example-tile">E</div>' +
+          '</div>' +
+          '<p><strong>U</strong> is not in the word in any spot.</p>' +
+          '<div class="setting-row">' +
+            '<div><strong style="font-size:14px;">Hard Mode</strong><br><span style="font-size:12px;color:var(--text-muted);">Any revealed hints must be used in subsequent guesses.</span></div>' +
+            '<button class="toggle ' + (App.hardMode ? "on" : "") + '" id="toggle-hard-mode" aria-label="Toggle Hard Mode"></button>' +
+          '</div>';
+
+        document.getElementById("toggle-hard-mode").addEventListener("click", function() {
+          if (WordGuess.guesses.length > 0 && WordGuess.status === "playing" && !App.hardMode) {
+            showToast("Hard Mode can only be enabled at the start of a round");
+            return;
+          }
+          App.hardMode = !App.hardMode;
+          Storage.set("hardMode", App.hardMode);
+          this.classList.toggle("on", App.hardMode);
+          updateHeaderMeta();
+        });
+      } else {
+        body.innerHTML =
+          '<p>Find <strong>four groups of four</strong> words that share a hidden connection.</p>' +
+          '<p>Select 4 words and tap <strong>Submit</strong>. You can make up to <strong>4 mistakes</strong> before the game ends.</p>' +
+          '<p>Categories are color-coded by difficulty:</p>' +
+          '<div class="wl-legend">' +
+            '<div class="wl-legend-item" style="background:var(--wl-diff-0);">Yellow - Straightforward</div>' +
+            '<div class="wl-legend-item" style="background:var(--wl-diff-1);">Green - Moderate</div>' +
+            '<div class="wl-legend-item" style="background:var(--wl-diff-2);">Blue - Tricky</div>' +
+            '<div class="wl-legend-item" style="background:var(--wl-diff-3);">Purple - Lateral</div>' +
+          '</div>' +
+          '<p>Tip: Complete levels to earn <strong>XP</strong>, climb <strong>Brain Ranks</strong>, and unlock collectible <strong>Wisdom Cards</strong>!</p>';
+      }
+      openModal("modal-help");
+    }
+
+    function openStatsModal() {
+      var body = document.getElementById("stats-body");
+      var rInfo = Progression.getRankInfo(Progression.data.xp);
+      var rankSummaryHtml =
+        '<div style="background:var(--surface-elevated);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px;">' +
+            '<span>Brain Rank: ' + rInfo.current.name + ' (Tier ' + rInfo.current.tier + ')</span>' +
+            '<span>' + Progression.data.xp + ' XP</span>' +
+          '</div>' +
+          '<div class="xp-bar-wrap" style="max-width:100%;height:8px;">' +
+            '<div class="xp-bar-fill" style="width:' + rInfo.progressPct + '%;"></div>' +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">' +
+            'Wisdom Cards Collected: <strong>' + Progression.data.unlockedIds.length + '/' + WISDOM_CARDS.length + '</strong>' +
+            (rInfo.next ? (' | Next Rank: ' + rInfo.next.name + ' at ' + rInfo.next.minXp + ' XP') : ' | Max Rank Achieved!') +
+          '</div>' +
+        '</div>';
+
+      if (App.activeGame === "wordguess") {
+        var s = WordGuess.stats;
+        var winPct = s.played ? Math.round((s.won / s.played) * 100) : 0;
+        var maxDist = Math.max.apply(null, [1].concat(s.dist));
+        var lastWinIdx = WordGuess.status === "won" ? WordGuess.guesses.length - 1 : -1;
+
+        var wgRowsHtml = s.dist.map(function(count, i) {
+          var pct = Math.max(8, Math.round((count / maxDist) * 100));
+          var hl = i === lastWinIdx ? "highlight" : "";
+          return '<div class="dist-row">' +
+            '<div class="dist-label">' + (i + 1) + '</div>' +
+            '<div class="dist-bar-wrap">' +
+              '<div class="dist-bar ' + hl + '" style="width:' + pct + '%">' + count + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        var shareBtnHtml = WordGuess.status !== "playing"
+          ? '<button class="btn btn-green" id="modal-share-btn">Share Result</button>'
+          : "";
+        var nextBtnHtml = (App.mode === "unlimited" && WordGuess.status !== "playing" && !Challenge.active)
+          ? '<button class="btn btn-primary" id="modal-next-btn">Next Word</button>'
+          : "";
+
+        body.innerHTML =
+          rankSummaryHtml +
+          '<div class="stats-grid">' +
+            '<div class="stat-box"><div class="stat-num">' + s.played + '</div><div class="stat-label">Played</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + winPct + '%</div><div class="stat-label">Win %</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + s.streak + '</div><div class="stat-label">Streak</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + s.maxStreak + '</div><div class="stat-label">Max</div></div>' +
+          '</div>' +
+          '<strong style="font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">Guess Distribution</strong>' +
+          '<div class="dist-chart">' + wgRowsHtml + '</div>' +
+          '<div class="modal-footer">' + shareBtnHtml + nextBtnHtml + '</div>';
+
+        var shareBtn = document.getElementById("modal-share-btn");
+        if (shareBtn) shareBtn.addEventListener("click", function() { copyTextToClipboard(WordGuess.getShareText()); });
+        var nextBtn = document.getElementById("modal-next-btn");
+        if (nextBtn) nextBtn.addEventListener("click", function() { closeModal("modal-stats"); WordGuess.loadPuzzle(); });
+      } else {
+        var sw = WordLink.stats;
+        var winPctW = sw.played ? Math.round((sw.won / sw.played) * 100) : 0;
+        var maxDistW = Math.max.apply(null, [1].concat(sw.mistakesDist));
+        var labels = ["0", "1", "2", "3"];
+
+        var wlRowsHtml = sw.mistakesDist.map(function(count, i) {
+          var pct = Math.max(8, Math.round((count / maxDistW) * 100));
+          var hl = i === 0 ? "highlight" : "";
+          return '<div class="dist-row">' +
+            '<div class="dist-label">' + labels[i] + '</div>' +
+            '<div class="dist-bar-wrap">' +
+              '<div class="dist-bar ' + hl + '" style="width:' + pct + '%">' + count + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        var wlShareHtml = WordLink.status !== "playing"
+          ? '<button class="btn btn-green" id="modal-wl-share">Share Result</button>'
+          : "";
+
+        body.innerHTML =
+          rankSummaryHtml +
+          '<div class="stats-grid">' +
+            '<div class="stat-box"><div class="stat-num">' + sw.played + '</div><div class="stat-label">Played</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + winPctW + '%</div><div class="stat-label">Win %</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + sw.streak + '</div><div class="stat-label">Streak</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + sw.maxStreak + '</div><div class="stat-label">Max</div></div>' +
+          '</div>' +
+          '<strong style="font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">Wins by Mistakes Made</strong>' +
+          '<div class="dist-chart">' + wlRowsHtml + '</div>' +
+          '<div class="modal-footer">' + wlShareHtml + '</div>';
+
+        var shareBtnW = document.getElementById("modal-wl-share");
+        if (shareBtnW) shareBtnW.addEventListener("click", function() { copyTextToClipboard(WordLink.getShareText()); });
+      }
+      openModal("modal-stats");
+    }
+
+    /* ==========================================================================
+       9. INITIALIZATION & GLOBAL EVENT LISTENERS
+       ========================================================================== */
+    function initLexiDaily() {
+      applyTheme();
+      applySoundIcon();
+      Progression.updateHeaderStrip();
+
+      WordGuess.init();
+      WordLink.init();
+      Challenge.checkUrlOnLoad();
+
+      document.getElementById("tab-wordguess").addEventListener("click", function() { switchGame("wordguess"); });
+      document.getElementById("tab-wordlink").addEventListener("click", function() { switchGame("wordlink"); });
+      document.getElementById("mode-daily").addEventListener("click", function() { setMode("daily"); });
+      document.getElementById("mode-unlimited").addEventListener("click", function() { setMode("unlimited"); });
+
+      document.getElementById("btn-vault").addEventListener("click", openVaultModal);
+      document.getElementById("btn-challenge").addEventListener("click", openChallengeModal);
+      document.getElementById("btn-exit-challenge").addEventListener("click", function() { Challenge.exit(); });
+      document.getElementById("btn-hint").addEventListener("click", function() {
+        if (App.activeGame === "wordguess") WordGuess.useHint();
+        else WordLink.useHint();
+      });
+      document.getElementById("btn-stats").addEventListener("click", openStatsModal);
+      document.getElementById("btn-help").addEventListener("click", openHelpModal);
+      document.getElementById("btn-sound").addEventListener("click", function() {
+        Sound.enabled = !Sound.enabled;
+        applySoundIcon();
+        showToast(Sound.enabled ? "Sound On" : "Sound Muted");
+      });
+      document.getElementById("btn-theme").addEventListener("click", function() {
+        App.theme = App.theme === "dark" ? "light" : "dark";
+        applyTheme();
+      });
+
+      document.getElementById("wisdom-btn-share").addEventListener("click", function() {
+        var text = Progression.lastCompletedGame === "wordguess"
+          ? WordGuess.getShareText()
+          : WordLink.getShareText();
+        copyTextToClipboard(text);
+      });
+      document.getElementById("wisdom-btn-vault").addEventListener("click", function() {
+        closeModal("modal-wisdom");
+        openVaultModal();
+      });
+      document.getElementById("wisdom-btn-continue").addEventListener("click", function() {
+        closeModal("modal-wisdom");
+        if (Progression.lastCompletedGame === "wordguess" && App.mode === "unlimited" && !Challenge.active) {
+          WordGuess.loadPuzzle();
+        } else if (Progression.lastCompletedGame === "wordlink" && App.mode === "unlimited" && !Challenge.active) {
+          WordLink.puzzleIndex = (WordLink.puzzleIndex + 1) % WORDLINK_PUZZLES.length;
+          document.getElementById("wl-archive-select").value = String(WordLink.puzzleIndex);
+          WordLink.startFreshPuzzle(WordLink.puzzleIndex);
+        } else {
+          openStatsModal();
+        }
+      });
+
+      document.getElementById("wg-btn-share-inline").addEventListener("click", function() {
+        copyTextToClipboard(WordGuess.getShareText());
+      });
+      document.getElementById("wg-btn-next").addEventListener("click", function() {
+        WordGuess.loadPuzzle();
+      });
+
+      document.querySelectorAll("[data-close]").forEach(function(btn) {
+        btn.addEventListener("click", function() { closeModal(btn.dataset.close); });
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(function(bd) {
+        bd.addEventListener("click", function(e) {
+          if (e.target === bd) closeModal(bd.id);
+        });
+      });
+
+      window.addEventListener("keydown", function(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        if (document.querySelector(".modal-backdrop.open")) {
+          if (e.key === "Escape") {
+            closeModal("modal-help");
+            closeModal("modal-stats");
+            closeModal("modal-wisdom");
+            closeModal("modal-vault");
+            closeModal("modal-challenge");
+          }
+          return;
+        }
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        var k = e.key.toUpperCase();
+        if (k === "ENTER" || k === "BACKSPACE" || /^[A-Z]$/.test(k)) {
+          WordGuess.handleKey(k);
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initLexiDaily);
+    } else {
+      initLexiDaily();
+    }
+  </script>
+</body>
+</html>
